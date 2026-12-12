@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#1b1b1b">
   <title>Menú</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
   <div id="previewBanner" class="preview-banner" hidden>Vista previa del borrador · todavía no está publicado</div>
 
   <header class="hero">
+    <div class="dots" aria-hidden="true"><span style="width:18px;height:18px;left:12%;top:60%"></span><span style="width:12px;height:12px;right:12%;top:22%"></span><span style="width:26px;height:26px;right:18%;bottom:16%;background:#161616"></span><span style="width:10px;height:10px;left:24%;top:16%"></span></div>
     <div class="wrap">
-      <img id="logo" class="logo" alt="" hidden>
-      <h1 id="name">Cargando menú…</h1>
-      <p id="slogan" class="slogan"></p>
+      <div class="logo-ring" id="logoRing" hidden><img id="logo" alt=""></div>
+      <p class="script">Nuestro menú</p>
+      <h1 id="name">Cargando…</h1>
+      <p id="slogan" class="tagline"></p>
       <div class="info" id="info"></div>
     </div>
   </header>
@@ -77,21 +79,22 @@
       document.title = (b.name || "Menú") + " · Menú";
       $("name").textContent = b.name || "";
       $("slogan").textContent = b.slogan || "";
-      if (b.logo) { $("logo").src = b.logo; $("logo").alt = "Logo de " + (b.name || ""); $("logo").hidden = false; }
+      if (b.cover) { const h = document.querySelector(".hero"); h.classList.add("has-cover"); h.style.backgroundImage = `linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.7)), url("${String(b.cover).replace(/"/g, "%22")}")`; }
+      if (b.logo) { $("logo").src = b.logo; $("logo").alt = "Logo de " + (b.name || ""); $("logoRing").hidden = false; }
 
       let info = "";
       if (b.address) {
-        info += `<div class="info-card">${ICON_PIN}<span>${C.escape(b.address)}</span>
+        info += `<div class="pill">${ICON_PIN}<span>${C.escape(b.address)}</span>
           <a class="btn" href="${C.escape(C.mapsLink(b))}" target="_blank" rel="noopener">Cómo llegar</a></div>`;
       }
-      if (b.hours) info += `<div class="info-card plain">${ICON_CLOCK}<span>${C.escape(b.hours)}</span></div>`;
+      if (b.hours) info += `<div class="pill plain">${ICON_CLOCK}<span>${C.escape(b.hours)}</span></div>`;
       $("info").innerHTML = info;
 
       if (b.whatsapp) {
         $("wa").href = "https://wa.me/" + String(b.whatsapp).replace(/\D/g, "");
         $("wa").hidden = false;
       }
-      $("footer").innerHTML = `${C.escape(b.name || "")}${b.phone ? " · " + C.escape(b.phone) : ""}<br>Precios en ${C.escape(b.currency || "COP")}, impuestos incluidos.`;
+      $("footer").innerHTML = `<span class="script">¡Gracias por tu visita!</span>${C.escape(b.name || "")}${b.phone ? " · " + C.escape(b.phone) : ""}<br>Precios en ${C.escape(b.currency || "COP")}, impuestos incluidos.`;
     }
 
     function renderChips() {
@@ -111,24 +114,63 @@
           (!q || (i.name + " " + (i.description || "")).toLowerCase().includes(q))
         );
         if (!items.length) continue;
+        const star = !q ? items.find((i) => i.featured && i.image && i.available !== false) : null;
+        const rest = items.filter((i) => i !== star);
         html += `<section class="section" id="cat-${C.escape(cat.id)}">
-          <div class="section-head"><h2>${C.escape(cat.name)}</h2>${cat.description ? `<p>${C.escape(cat.description)}</p>` : ""}</div>
-          <div class="grid">${items.map(card).join("")}</div>
+          <div class="section-head"><h2>${C.escape(cat.name)}</h2>${CHALK}${cat.description ? `<p>${C.escape(cat.description)}</p>` : ""}</div>
+          ${star ? feature(star) : ""}
+          ${rest.length ? `<div class="grid">${rest.map(card).join("")}</div>` : ""}
         </section>`;
       }
-      $("menu").innerHTML = html || '<p class="empty">No encontramos platos con esa búsqueda.</p>';
+      $("menu").innerHTML = (activeCat === "all" && !q ? offersHtml() : "") + (html || '<p class="empty">No encontramos platos con esa búsqueda.</p>');
+    }
+
+    const CHALK = '<svg class="chalk-line" viewBox="0 0 170 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M4 9c22-5 44-6 66-3s48 4 96-3"/><path d="M30 12c30-3 70-4 110-2" stroke-width="2" opacity=".55"/></svg>';
+    const money = (v) => C.formatPrice(v, data.business.currency).replace(/\s/g, "");
+
+    function nameHtml(name) {
+      const parts = String(name || "").trim().split(/\s+/);
+      if (parts.length < 2) return `<span class="first">${C.escape(parts[0] || "")}</span>`;
+      return `<span class="first">${C.escape(parts[0])}</span> ${C.escape(parts.slice(1).join(" "))}`;
+    }
+
+    function offersHtml() {
+      const list = (data.offers || []).filter((o) => o.active !== false);
+      if (!list.length) return "";
+      return `<section class="offers" id="ofertas">
+        <div class="section-head"><h2>¡Ofertas!</h2></div>
+        <div class="offer-track">${list.map((o) => `<article class="offer">
+          <div class="txt">
+            ${o.tag ? `<span class="otag">${C.escape(o.tag)}</span>` : ""}
+            <h3>${C.escape(o.title)}</h3>
+            ${o.description ? `<p>${C.escape(o.description)}</p>` : ""}
+            ${o.price ? `<div class="prices"><span class="now">${money(o.price)}</span>${o.oldPrice ? `<span class="old">${money(o.oldPrice)}</span>` : ""}</div>` : ""}
+          </div>
+          ${o.image ? `<div class="pic"><img src="${C.escape(o.image)}" alt="" loading="lazy"></div>` : "<div></div>"}
+        </article>`).join("")}</div>
+      </section>`;
+    }
+
+    function feature(i) {
+      return `<article class="feature">
+        <div class="ring"><img src="${C.escape(i.image)}" alt="${C.escape(i.name)}" loading="lazy"></div>
+        <span class="ribbon">Recomendado</span>
+        <h3>${C.escape(i.name)}</h3>
+        ${i.description ? `<p class="desc">${C.escape(i.description)}</p>` : ""}
+        <div class="price-big">${money(i.price)}</div>
+      </article>`;
     }
 
     function card(i) {
       const soldout = i.available === false;
-      return `<article class="card${soldout ? " soldout" : ""}">
-        ${i.image ? `<img class="photo" src="${C.escape(i.image)}" alt="${C.escape(i.name)}" loading="lazy">` : `<div class="photo"></div>`}
-        ${i.featured ? '<span class="badge">Recomendado</span>' : ""}
-        <div class="body">
-          <h3>${C.escape(i.name)}</h3>
+      return `<article class="item${soldout ? " soldout" : ""}">
+        <div class="thumb">${i.image ? `<img src="${C.escape(i.image)}" alt="${C.escape(i.name)}" loading="lazy">` : "<div></div>"}</div>
+        <div>
+          <h3>${nameHtml(i.name)}</h3>
           ${i.description ? `<p class="desc">${C.escape(i.description)}</p>` : ""}
-          <div class="price">${C.formatPrice(i.price, data.business.currency)}</div>
+          ${soldout ? '<span class="tag">Agotado</span>' : i.featured ? '<span class="tag">Recomendado</span>' : ""}
         </div>
+        <div class="coin">${money(i.price)}</div>
       </article>`;
     }
 

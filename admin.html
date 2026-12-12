@@ -71,6 +71,7 @@
   </div>
   <nav class="tabs" id="tabs">
     <button data-tab="negocio" class="on">Negocio</button>
+    <button data-tab="ofertas">Ofertas</button>
     <button data-tab="categorias">Categorías</button>
     <button data-tab="platos">Platos</button>
     <button data-tab="publicar">Publicar</button>
@@ -88,6 +89,15 @@
         <div>
           <input type="file" accept="image/*" id="b-logo-file" hidden>
           <button class="btn" onclick="document.getElementById('b-logo-file').click()">Cambiar logo</button>
+        </div>
+      </div>
+      <label>Portada <span class="hint">· foto horizontal que va detrás del logo y el nombre (ej. tu local o un plato estrella)</span></label>
+      <div class="imgpick">
+        <img id="b-cover-img" alt="" style="width:150px">
+        <div>
+          <input type="file" accept="image/*" id="b-cover-file" hidden>
+          <button class="btn" onclick="document.getElementById('b-cover-file').click()">Cambiar portada</button>
+          <button class="btn danger" id="b-cover-del">Quitar</button>
         </div>
       </div>
       <label for="b-name">Nombre del negocio</label>
@@ -113,6 +123,13 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- OFERTAS -->
+  <section class="panel" id="p-ofertas">
+    <p class="hint" style="margin-top:0">Las ofertas activas salen al inicio de la carta como tarjetas grandes que se deslizan.</p>
+    <div id="offers"></div>
+    <div class="actions"><button class="btn primary" id="addOffer">+ Agregar oferta</button></div>
   </section>
 
   <!-- CATEGORÍAS -->
@@ -203,9 +220,9 @@ async function init() {
     try { data = await C.loadMenu(); }
     catch (e) { data = { business: { currency: "COP" }, categories: [], items: [] }; }
   }
-  data.business ||= {}; data.categories ||= []; data.items ||= [];
+  data.business ||= {}; data.categories ||= []; data.items ||= []; data.offers ||= [];
   setStatus();
-  renderBusiness(); renderCats(); renderItems(); loadGithub();
+  renderBusiness(); renderOffers(); renderCats(); renderItems(); loadGithub();
 }
 
 /* ---------- Pestañas ---------- */
@@ -246,6 +263,7 @@ function renderBusiness() {
   const b = data.business;
   document.querySelectorAll("[data-b]").forEach((el) => { el.value = b[el.dataset.b] ?? ""; });
   $("b-logo-img").src = b.logo || "";
+  $("b-cover-img").src = b.cover || "";
   $("b-maps-test").href = C.mapsLink(b);
 }
 document.querySelectorAll("[data-b]").forEach((el) => {
@@ -256,6 +274,78 @@ $("b-logo-file").addEventListener("change", async (e) => {
   data.business.logo = await readImage(f, 400);
   $("b-logo-img").src = data.business.logo;
   saveDraft();
+});
+
+$("b-cover-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  data.business.cover = await readImage(f, 1600);
+  $("b-cover-img").src = data.business.cover;
+  saveDraft();
+});
+$("b-cover-del").addEventListener("click", () => { data.business.cover = ""; $("b-cover-img").src = ""; saveDraft(); });
+
+/* ---------- Ofertas ---------- */
+function offerSummary(o) {
+  return `<img src="${C.escape(o.image || "")}" alt="">
+    <div class="t"><b>${C.escape(o.title || "Sin título")}${o.active === false ? '<span class="tag">Oculta</span>' : ""}</b><span>${C.escape(o.tag || "Oferta")}</span></div>
+    <span class="price">${o.price ? C.formatPrice(o.price, data.business.currency) : ""}</span>`;
+}
+function renderOffers(openId) {
+  $("offers").innerHTML = data.offers.map((o) => `<details class="item" data-oid="${C.escape(o.id)}"${o.id === openId ? " open" : ""}>
+    <summary>${offerSummary(o)}</summary>
+    <div class="content">
+      <label>Imagen</label>
+      <div class="imgpick">
+        <img src="${C.escape(o.image || "")}" alt="" data-preview style="width:130px">
+        <div><button class="btn sm" data-oact="pick">Cambiar imagen</button> <input type="file" accept="image/*" hidden data-ofile></div>
+      </div>
+      <label>Etiqueta <span class="hint">· corta, ej. 2x1, Combo, Solo hoy</span></label><input type="text" data-of="tag" value="${C.escape(o.tag || "")}">
+      <label>Título</label><input type="text" data-of="title" value="${C.escape(o.title || "")}">
+      <label>Descripción</label><textarea data-of="description">${C.escape(o.description || "")}</textarea>
+      <div class="row">
+        <div><label>Precio de oferta</label><input type="number" min="0" step="100" inputmode="numeric" data-of="price" value="${Number(o.price) || ""}"></div>
+        <div><label>Precio antes <span class="hint">· opcional, sale tachado</span></label><input type="number" min="0" step="100" inputmode="numeric" data-of="oldPrice" value="${Number(o.oldPrice) || ""}"></div>
+      </div>
+      <div class="checks"><label><input type="checkbox" data-of="active"${o.active !== false ? " checked" : ""}> Mostrar en la carta</label></div>
+      <div class="actions">
+        <button class="btn sm" data-oact="up">↑ Subir</button>
+        <button class="btn sm" data-oact="down">↓ Bajar</button>
+        <button class="btn sm danger" data-oact="del">Eliminar oferta</button>
+      </div>
+    </div>
+  </details>`).join("") || '<p class="hint">Aún no hay ofertas.</p>';
+}
+function offerFrom(el) { const d = el.closest("[data-oid]"); return { d, o: data.offers.find((x) => x.id === d.dataset.oid) }; }
+$("offers").addEventListener("input", (e) => {
+  const f = e.target.dataset.of; if (!f) return;
+  const { d, o } = offerFrom(e.target);
+  if (e.target.type === "checkbox") o[f] = e.target.checked;
+  else if (f === "price" || f === "oldPrice") o[f] = Number(e.target.value) || 0;
+  else o[f] = e.target.value;
+  d.querySelector("summary").innerHTML = offerSummary(o); saveDraft();
+});
+$("offers").addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-ofile]")) return;
+  const f = e.target.files[0]; if (!f) return;
+  const { d, o } = offerFrom(e.target);
+  o.image = await readImage(f, 1200);
+  d.querySelector("[data-preview]").src = o.image;
+  d.querySelector("summary").innerHTML = offerSummary(o); saveDraft();
+});
+$("offers").addEventListener("click", (e) => {
+  const act = e.target.dataset.oact; if (!act) return;
+  const { d, o } = offerFrom(e.target);
+  if (act === "pick") d.querySelector("[data-ofile]").click();
+  if (act === "del") { if (!confirm(`¿Eliminar la oferta “${o.title}”?`)) return; data.offers = data.offers.filter((x) => x !== o); saveDraft(); renderOffers(); }
+  if (act === "up" || act === "down") {
+    const i = data.offers.indexOf(o), j = i + (act === "up" ? -1 : 1);
+    if (j < 0 || j >= data.offers.length) return;
+    [data.offers[i], data.offers[j]] = [data.offers[j], data.offers[i]]; saveDraft(); renderOffers(o.id);
+  }
+});
+$("addOffer").addEventListener("click", () => {
+  const o = { id: "o" + Date.now().toString(36), tag: "Oferta", title: "Nueva oferta", description: "", price: 0, oldPrice: 0, image: "", active: true };
+  data.offers.push(o); saveDraft(); renderOffers(o.id);
 });
 
 /* ---------- Categorías ---------- */
@@ -454,6 +544,8 @@ $("publish").addEventListener("click", async () => {
     // Fotos nuevas (guardadas en el borrador como data URL) se suben como archivos en img/uploads/.
     const uploads = [];
     if (out.business.logo?.startsWith("data:")) uploads.push({ obj: out.business, key: "logo", name: "logo" });
+    if (out.business.cover?.startsWith("data:")) uploads.push({ obj: out.business, key: "cover", name: "portada" });
+    (out.offers || []).forEach((o) => { if (o.image?.startsWith("data:")) uploads.push({ obj: o, key: "image", name: "oferta-" + C.slug(o.title) }); });
     out.items.forEach((i) => { if (i.image?.startsWith("data:")) uploads.push({ obj: i, key: "image", name: C.slug(i.name) }); });
     for (const [n, u] of uploads.entries()) {
       const b64 = u.obj[u.key].split(",")[1];
@@ -500,7 +592,8 @@ $("importFile").addEventListener("change", async (e) => {
     const d = JSON.parse(await f.text());
     if (!d.business || !Array.isArray(d.items)) throw new Error();
     data = d; data.categories ||= []; saveDraft();
-    renderBusiness(); renderCats(); renderItems();
+    data.offers ||= [];
+    renderBusiness(); renderOffers(); renderCats(); renderItems();
     alert("Menú cargado. Revisa y publica cuando quieras.");
   } catch { alert("Ese archivo no parece un menu.json válido."); }
 });

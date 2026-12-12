@@ -23,6 +23,13 @@ El token queda guardado solo en ese navegador. Sin token nadie puede publicar, a
 
 Las fotos se reducen automáticamente (máx. 900 px) antes de subirlas para que la carta cargue rápido con datos móviles.
 
+## Qué puedes cambiar desde el panel
+
+- **Negocio**: logo, portada (foto de fondo de la cabecera), nombre, eslogan, dirección, enlace de Google Maps, teléfono, WhatsApp, horario.
+- **Ofertas**: tarjetas grandes al inicio de la carta con imagen, etiqueta (2x1, Combo…), título, descripción, precio de oferta y precio anterior tachado. Se pueden ocultar sin borrarlas.
+- **Categorías**: crear, renombrar, ordenar y borrar.
+- **Platos**: foto, nombre, descripción, precio, categoría, "Recomendado" (el primero recomendado de cada categoría sale grande con foto circular) y "Disponible".
+
 ## Probar en tu computador
 
 El navegador no deja leer `menu.json` si abres `index.html` con doble clic. Abre una terminal en esta carpeta y ejecuta:
