@@ -13,6 +13,15 @@ Web de menú para celulares, sin servidor ni base de datos. Todo el contenido vi
 
 > GitHub Pages gratis requiere que el repositorio sea público. Si lo quieres privado, puedes publicarlo con Netlify, Vercel o Cloudflare Pages conectando el mismo repositorio.
 
+## Crear la carta de otro restaurante
+
+Este repositorio es una plantilla. Para cada restaurante:
+
+1. En GitHub, abre este repositorio y pulsa **Use this template › Create a new repository**. Ponle un nombre (ej. `menu-pizzeria`) y márcalo **Public**.
+2. En el repositorio nuevo: **Settings › Pages** › rama `main`, carpeta `/ (root)` › Save.
+3. Abre `https://TU_USUARIO.github.io/menu-pizzeria/admin.html`. El panel detecta solo el usuario y el repositorio; cada restaurante guarda su propio borrador.
+4. El token: crea uno solo y en "Repository access" agrega todos los repositorios de tus restaurantes (o edita el token y súmale el nuevo). Se pega una vez y sirve para todos.
+
 ## Editar el menú
 
 1. Abre `admin.html`. Los cambios se guardan como borrador en tu navegador mientras editas.

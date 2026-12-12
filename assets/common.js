@@ -1,6 +1,9 @@
 // Utilidades compartidas entre la web pública y el panel de edición.
 window.MenuCommon = {
-  DRAFT_KEY: "menu-digital:draft",
+  // Carpeta del sitio (ej. "/menu-pizzeria/"). Varios restaurantes publicados en el mismo
+  // usuario.github.io comparten el almacenamiento del navegador, así que cada uno usa su propia clave.
+  SITE: location.pathname.replace(/[^/]*$/, ""),
+  get DRAFT_KEY() { return "menu-digital:draft:" + this.SITE; },
 
   formatPrice(value, currency) {
     const n = Number(value) || 0;

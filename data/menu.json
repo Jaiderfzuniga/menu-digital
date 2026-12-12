@@ -1,12 +1,12 @@
 {
   "business": {
-    "name": "La Brasa Urbana",
-    "slogan": "Sabor a la parrilla, hecho con cariño en cada plato.",
+    "name": "Nombre del restaurante",
+    "slogan": "Escribe aquí tu eslogan o una frase corta que te describa.",
     "logo": "img/logo.svg",
-    "address": "Calle 18 # 25-40, Centro, Pasto, Nariño",
+    "address": "Escribe aquí la dirección, Ciudad",
     "mapsUrl": "",
-    "phone": "+57 300 000 0000",
-    "whatsapp": "573000000000",
+    "phone": "",
+    "whatsapp": "",
     "hours": "Lun a Dom · 12:00 m – 10:00 pm",
     "currency": "COP",
     "cover": "img/portada.svg"
