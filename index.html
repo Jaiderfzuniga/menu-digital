@@ -9,6 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
+  <script>
+    // Aplica el tema guardado antes de pintar, para que no parpadee.
+    (function () { try { var t = localStorage.getItem("menu-digital:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+  </script>
 </head>
 <body>
   <div id="previewBanner" class="preview-banner" hidden>Vista previa del borrador · todavía no está publicado</div>
@@ -27,6 +31,10 @@
   <nav class="catbar" aria-label="Categorías">
     <div class="wrap">
       <div class="chips" id="chips" role="toolbar"></div>
+      <button class="search" id="themeToggle" aria-label="Cambiar a modo claro">
+        <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+      </button>
       <button class="search" id="searchToggle" aria-label="Buscar plato" aria-expanded="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
@@ -117,12 +125,13 @@
         const star = !q ? items.find((i) => i.featured && i.image && i.available !== false) : null;
         const rest = items.filter((i) => i !== star);
         html += `<section class="section" id="cat-${C.escape(cat.id)}">
-          <div class="section-head"><h2>${C.escape(cat.name)}</h2>${CHALK}${cat.description ? `<p>${C.escape(cat.description)}</p>` : ""}</div>
+          <div class="section-head reveal"><h2>${C.escape(cat.name)}</h2>${CHALK}${cat.description ? `<p>${C.escape(cat.description)}</p>` : ""}</div>
           ${star ? feature(star) : ""}
-          ${rest.length ? `<div class="grid">${rest.map(card).join("")}</div>` : ""}
+          ${rest.length ? `<div class="grid">${rest.map((it, n) => card(it, n)).join("")}</div>` : ""}
         </section>`;
       }
       $("menu").innerHTML = (activeCat === "all" && !q ? offersHtml() : "") + (html || '<p class="empty">No encontramos platos con esa búsqueda.</p>');
+      animateIn();
     }
 
     const CHALK = '<svg class="chalk-line" viewBox="0 0 170 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M4 9c22-5 44-6 66-3s48 4 96-3"/><path d="M30 12c30-3 70-4 110-2" stroke-width="2" opacity=".55"/></svg>';
@@ -138,8 +147,8 @@
       const list = (data.offers || []).filter((o) => o.active !== false);
       if (!list.length) return "";
       return `<section class="offers" id="ofertas">
-        <div class="section-head"><h2>¡Ofertas!</h2></div>
-        <div class="offer-track">${list.map((o) => `<article class="offer">
+        <div class="section-head reveal"><h2>¡Ofertas!</h2></div>
+        <div class="offer-track">${list.map((o, n) => `<article class="offer reveal" style="--i:${n}">
           <div class="txt">
             ${o.tag ? `<span class="otag">${C.escape(o.tag)}</span>` : ""}
             <h3>${C.escape(o.title)}</h3>
@@ -152,7 +161,7 @@
     }
 
     function feature(i) {
-      return `<article class="feature">
+      return `<article class="feature reveal">
         <div class="ring"><img src="${C.escape(i.image)}" alt="${C.escape(i.name)}" loading="lazy"></div>
         <span class="ribbon">Recomendado</span>
         <h3>${C.escape(i.name)}</h3>
@@ -161,9 +170,9 @@
       </article>`;
     }
 
-    function card(i) {
+    function card(i, n = 0) {
       const soldout = i.available === false;
-      return `<article class="item${soldout ? " soldout" : ""}">
+      return `<article class="item reveal${soldout ? " soldout" : ""}" style="--i:${n % 6}">
         <div class="thumb">${i.image ? `<img src="${C.escape(i.image)}" alt="${C.escape(i.name)}" loading="lazy">` : "<div></div>"}</div>
         <div>
           <h3>${nameHtml(i.name)}</h3>
@@ -179,7 +188,7 @@
       if (!btn) return;
       activeCat = btn.dataset.id;
       renderChips();
-      renderMenu();
+      swapMenu();
       btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
       window.scrollTo({ top: document.querySelector(".catbar").offsetTop, behavior: "smooth" });
     });
@@ -191,6 +200,56 @@
       if (open) $("q").focus(); else { query = ""; $("q").value = ""; renderMenu(); }
     });
     $("q").addEventListener("input", (e) => { query = e.target.value; renderMenu(); });
+
+    /* ---------- Animaciones ---------- */
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = "IntersectionObserver" in window && !reduce
+      ? new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 })
+      : null;
+    function animateIn() {
+      document.querySelectorAll("#menu .reveal").forEach((el) => {
+        if (io) io.observe(el); else el.classList.add("in");
+      });
+      startCarousel();
+    }
+    function swapMenu() {
+      const m = $("menu");
+      if (reduce) { renderMenu(); return; }
+      m.classList.add("leaving");
+      setTimeout(() => { renderMenu(); m.classList.remove("leaving"); }, 180);
+    }
+    let carouselTimer;
+    function startCarousel() {
+      clearInterval(carouselTimer);
+      const track = document.querySelector(".offer-track");
+      if (!track || reduce || track.children.length < 2) return;
+      let paused = false;
+      ["pointerdown", "touchstart", "mouseenter"].forEach((ev) => track.addEventListener(ev, () => { paused = true; }, { passive: true }));
+      carouselTimer = setInterval(() => {
+        if (paused || document.hidden) return;
+        const card = track.children[0].getBoundingClientRect().width + 14;
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+        track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + card, behavior: "smooth" });
+      }, 4200);
+    }
+
+    /* ---------- Modo claro / oscuro ---------- */
+    function currentTheme() { return document.documentElement.dataset.theme || "dark"; }
+    function paintThemeButton() {
+      $("themeToggle").setAttribute("aria-label", currentTheme() === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+      document.querySelector('meta[name="theme-color"]').content = currentTheme() === "dark" ? "#1b1b1b" : "#f6eadb";
+    }
+    $("themeToggle").addEventListener("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.classList.add("theme-anim");
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("menu-digital:theme", next); } catch (e) {}
+      paintThemeButton();
+      setTimeout(() => document.documentElement.classList.remove("theme-anim"), 500);
+    });
+    paintThemeButton();
 
     init();
   })();
