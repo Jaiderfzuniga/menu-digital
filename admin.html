@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel de edición · Menú</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#f6f4f1; --card:#fff; --line:#e4dfd8; --text:#1d1b19; --muted:#6f6860; --accent:#f97316; --danger:#dc2626; --ok:#16a34a; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Inter",system-ui,sans-serif; }
+    header { position:sticky; top:0; z-index:10; background:#141414; color:#fff; }
+    .top { display:flex; align-items:center; gap:10px; padding:12px 16px; max-width:900px; margin:0 auto; }
+    .top h1 { font:600 1.2rem "Oswald",sans-serif; text-transform:uppercase; letter-spacing:.03em; margin:0; flex:1; }
+    .status { font-size:.78rem; padding:3px 10px; border-radius:999px; background:#333; white-space:nowrap; }
+    .status.dirty { background:#fbbf24; color:#1a1a1a; font-weight:700; }
+    nav.tabs { display:flex; gap:4px; max-width:900px; margin:0 auto; padding:0 12px; overflow-x:auto; }
+    nav.tabs button { flex:none; background:none; border:0; color:#bbb; font:600 .92rem inherit; font-family:inherit; padding:10px 14px; border-bottom:3px solid transparent; cursor:pointer; }
+    nav.tabs button.on { color:#fff; border-color:var(--accent); }
+    main { max-width:900px; margin:0 auto; padding:16px 14px 120px; }
+    .panel { display:none; } .panel.on { display:block; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .box h2 { margin:0 0 12px; font-size:1.05rem; }
+    label { display:block; font-weight:600; font-size:.85rem; margin:12px 0 4px; }
+    label:first-child { margin-top:0; }
+    .hint { color:var(--muted); font-size:.8rem; font-weight:400; }
+    input[type=text], input[type=number], input[type=url], input[type=password], textarea, select {
+      width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text);
+    }
+    textarea { min-height:70px; resize:vertical; }
+    .row { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+    @media (max-width:560px){ .row { grid-template-columns:1fr; } }
+    .btn { display:inline-flex; align-items:center; gap:6px; font:700 .88rem inherit; font-family:inherit; padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--text); cursor:pointer; text-decoration:none; }
+    .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn.danger { color:var(--danger); }
+    .btn.sm { padding:5px 9px; font-size:.8rem; }
+    .btn:disabled { opacity:.5; cursor:wait; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .imgpick { display:flex; gap:12px; align-items:center; }
+    .imgpick img { width:84px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--line); background:#eee; }
+    .imgpick.round img { border-radius:50%; }
+    .item { border:1px solid var(--line); border-radius:12px; margin-bottom:10px; background:#fff; }
+    .item summary { list-style:none; display:flex; align-items:center; gap:10px; padding:10px; cursor:pointer; }
+    .item summary::-webkit-details-marker { display:none; }
+    .item summary img { width:48px; height:48px; border-radius:8px; object-fit:cover; background:#eee; flex:none; }
+    .item summary .t { flex:1; min-width:0; }
+    .item summary .t b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item summary .t span { color:var(--muted); font-size:.82rem; }
+    .item .price { font-weight:800; color:var(--accent); white-space:nowrap; }
+    .item .content { padding:0 12px 14px; border-top:1px solid var(--line); }
+    .tag { font-size:.7rem; font-weight:700; padding:2px 7px; border-radius:999px; background:#fee2e2; color:#991b1b; margin-left:6px; }
+    .checks { display:flex; gap:18px; margin-top:12px; }
+    .checks label { display:flex; align-items:center; gap:6px; margin:0; font-weight:600; }
+    .cat { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; padding:10px 0; border-bottom:1px solid var(--line); }
+    .cat:last-child { border-bottom:0; }
+    .cat .btns { display:flex; gap:4px; }
+    .filter { margin-bottom:12px; }
+    .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 14px; z-index:10; }
+    .bar .in { max-width:900px; margin:0 auto; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+    .log { font:12px/1.5 ui-monospace,monospace; background:#141414; color:#e5e5e5; border-radius:10px; padding:10px; white-space:pre-wrap; margin-top:12px; display:none; max-height:240px; overflow:auto; }
+    .ok { color:var(--ok); font-weight:700; }
+    ol.steps { padding-left:18px; margin:6px 0 0; color:var(--muted); font-size:.88rem; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Panel del menú</h1>
+    <span id="status" class="status">Sin cambios</span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="negocio" class="on">Negocio</button>
+    <button data-tab="categorias">Categorías</button>
+    <button data-tab="platos">Platos</button>
+    <button data-tab="publicar">Publicar</button>
+  </nav>
+</header>
+
+<main>
+  <!-- NEGOCIO -->
+  <section class="panel on" id="p-negocio">
+    <div class="box">
+      <h2>Identidad</h2>
+      <label>Logo <span class="hint">· imagen cuadrada, idealmente PNG o JPG</span></label>
+      <div class="imgpick round">
+        <img id="b-logo-img" alt="">
+        <div>
+          <input type="file" accept="image/*" id="b-logo-file" hidden>
+          <button class="btn" onclick="document.getElementById('b-logo-file').click()">Cambiar logo</button>
+        </div>
+      </div>
+      <label for="b-name">Nombre del negocio</label>
+      <input type="text" id="b-name" data-b="name">
+      <label for="b-slogan">Eslogan o descripción corta</label>
+      <input type="text" id="b-slogan" data-b="slogan">
+    </div>
+    <div class="box">
+      <h2>Ubicación y contacto</h2>
+      <label for="b-address">Dirección</label>
+      <input type="text" id="b-address" data-b="address">
+      <label for="b-maps">Enlace de Google Maps <span class="hint">· opcional. Si lo dejas vacío, el botón busca la dirección</span></label>
+      <input type="url" id="b-maps" data-b="mapsUrl" placeholder="https://maps.app.goo.gl/…">
+      <div class="actions" style="margin-top:8px"><a class="btn sm" id="b-maps-test" target="_blank" rel="noopener">Probar botón “Cómo llegar”</a></div>
+      <div class="row">
+        <div><label for="b-phone">Teléfono</label><input type="text" id="b-phone" data-b="phone"></div>
+        <div><label for="b-wa">WhatsApp <span class="hint">· con indicativo, ej. 573001234567</span></label><input type="text" id="b-wa" data-b="whatsapp"></div>
+      </div>
+      <div class="row">
+        <div><label for="b-hours">Horario</label><input type="text" id="b-hours" data-b="hours"></div>
+        <div><label for="b-cur">Moneda</label>
+          <select id="b-cur" data-b="currency"><option>COP</option><option>USD</option><option>MXN</option><option>EUR</option><option>PEN</option></select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORÍAS -->
+  <section class="panel" id="p-categorias">
+    <div class="box">
+      <h2>Categorías <span class="hint">· el orden aquí es el orden en el menú</span></h2>
+      <div id="cats"></div>
+      <div class="actions"><button class="btn primary" id="addCat">+ Agregar categoría</button></div>
+    </div>
+  </section>
+
+  <!-- PLATOS -->
+  <section class="panel" id="p-platos">
+    <div class="filter"><select id="itemFilter"></select></div>
+    <div id="items"></div>
+    <div class="actions"><button class="btn primary" id="addItem">+ Agregar plato</button></div>
+  </section>
+
+  <!-- PUBLICAR -->
+  <section class="panel" id="p-publicar">
+    <div class="box">
+      <h2>Publicar en la web</h2>
+      <p style="margin-top:0">Sube tus cambios (textos, precios y fotos nuevas) al repositorio de GitHub. La web pública se actualiza sola en 1 o 2 minutos.</p>
+      <div class="row">
+        <div><label for="g-owner">Usuario u organización de GitHub</label><input type="text" id="g-owner" data-g="owner"></div>
+        <div><label for="g-repo">Repositorio</label><input type="text" id="g-repo" data-g="repo"></div>
+      </div>
+      <div class="row">
+        <div><label for="g-branch">Rama</label><input type="text" id="g-branch" data-g="branch" placeholder="main"></div>
+        <div><label for="g-token">Token de acceso <span class="hint">· se guarda solo en este navegador</span></label><input type="password" id="g-token" data-g="token" autocomplete="off"></div>
+      </div>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">¿Cómo creo el token?</summary>
+        <ol class="steps">
+          <li>Entra a GitHub › Settings › Developer settings › Personal access tokens › <b>Fine-grained tokens</b> › Generate new token.</li>
+          <li>En “Repository access” elige solo el repositorio del menú.</li>
+          <li>En “Permissions” › Repository permissions › <b>Contents: Read and write</b>.</li>
+          <li>Copia el token y pégalo aquí. No lo compartas con nadie.</li>
+        </ol>
+      </details>
+      <div class="actions">
+        <button class="btn primary" id="publish">Publicar cambios</button>
+        <button class="btn" id="forget">Olvidar token</button>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="box">
+      <h2>Copia de seguridad</h2>
+      <p class="hint" style="margin-top:0">Descarga el menú completo como archivo (incluye las fotos nuevas) o carga uno guardado antes.</p>
+      <div class="actions">
+        <button class="btn" id="export">Descargar menu.json</button>
+        <button class="btn" id="importBtn">Cargar menu.json</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button class="btn danger" id="discard">Descartar borrador</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bar"><div class="in">
+  <a class="btn" href="index.html?preview=1" target="_blank">Vista previa</a>
+  <button class="btn primary" onclick="showTab('publicar')">Publicar</button>
+</div></div>
+
+<script src="assets/common.js"></script>
+<script>
+const C = window.MenuCommon;
+const $ = (id) => document.getElementById(id);
+const GH_KEY = "menu-digital:github";
+let data;
+let dirty = false;
+
+/* ---------- Estado y borrador ---------- */
+function saveDraft() {
+  dirty = true;
+  try { localStorage.setItem(C.DRAFT_KEY, JSON.stringify(data)); }
+  catch (e) { alert("El navegador no tiene espacio para guardar más fotos en el borrador. Publica los cambios o usa imágenes más livianas."); }
+  setStatus();
+}
+function setStatus() {
+  $("status").textContent = dirty ? "Cambios sin publicar" : "Sin cambios";
+  $("status").classList.toggle("dirty", dirty);
+}
+
+async function init() {
+  const draft = localStorage.getItem(C.DRAFT_KEY);
+  if (draft) { data = JSON.parse(draft); dirty = true; }
+  else {
+    try { data = await C.loadMenu(); }
+    catch (e) { data = { business: { currency: "COP" }, categories: [], items: [] }; }
+  }
+  data.business ||= {}; data.categories ||= []; data.items ||= [];
+  setStatus();
+  renderBusiness(); renderCats(); renderItems(); loadGithub();
+}
+
+/* ---------- Pestañas ---------- */
+function showTab(name) {
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + name));
+  if (name === "platos") renderItems();
+  window.scrollTo(0, 0);
+}
+$("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+
+/* ---------- Imágenes: se reducen en el navegador antes de guardar ---------- */
+function readImage(file, maxSize = 900) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Negocio ---------- */
+function renderBusiness() {
+  const b = data.business;
+  document.querySelectorAll("[data-b]").forEach((el) => { el.value = b[el.dataset.b] ?? ""; });
+  $("b-logo-img").src = b.logo || "";
+  $("b-maps-test").href = C.mapsLink(b);
+}
+document.querySelectorAll("[data-b]").forEach((el) => {
+  el.addEventListener("input", () => { data.business[el.dataset.b] = el.value; $("b-maps-test").href = C.mapsLink(data.business); saveDraft(); });
+});
+$("b-logo-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  data.business.logo = await readImage(f, 400);
+  $("b-logo-img").src = data.business.logo;
+  saveDraft();
+});
+
+/* ---------- Categorías ---------- */
+function renderCats() {
+  $("cats").innerHTML = data.categories.map((c, idx) => {
+    const n = data.items.filter((i) => i.categoryId === c.id).length;
+    return `<div class="cat">
+      <div>
+        <input type="text" value="${C.escape(c.name)}" data-cat="${idx}" data-f="name" placeholder="Nombre">
+        <input type="text" value="${C.escape(c.description || "")}" data-cat="${idx}" data-f="description" placeholder="Frase corta (opcional)" style="margin-top:6px">
+        <div class="hint" style="margin-top:4px">${n} plato(s)</div>
+      </div>
+      <div class="btns">
+        <button class="btn sm" data-catmove="${idx}" data-dir="-1" aria-label="Subir">↑</button>
+        <button class="btn sm" data-catmove="${idx}" data-dir="1" aria-label="Bajar">↓</button>
+        <button class="btn sm danger" data-catdel="${idx}" aria-label="Eliminar">✕</button>
+      </div>
+    </div>`;
+  }).join("") || '<p class="hint">Aún no hay categorías.</p>';
+  renderFilter();
+}
+$("cats").addEventListener("input", (e) => {
+  const idx = e.target.dataset.cat; if (idx == null) return;
+  data.categories[idx][e.target.dataset.f] = e.target.value;
+  saveDraft(); renderFilter();
+});
+$("cats").addEventListener("click", (e) => {
+  const mv = e.target.dataset.catmove, del = e.target.dataset.catdel;
+  if (mv != null) {
+    const i = +mv, j = i + +e.target.dataset.dir;
+    if (j < 0 || j >= data.categories.length) return;
+    [data.categories[i], data.categories[j]] = [data.categories[j], data.categories[i]];
+    saveDraft(); renderCats();
+  }
+  if (del != null) {
+    const c = data.categories[del];
+    const n = data.items.filter((i) => i.categoryId === c.id).length;
+    if (!confirm(`¿Eliminar la categoría “${c.name}”${n ? ` y sus ${n} plato(s)` : ""}?`)) return;
+    data.items = data.items.filter((i) => i.categoryId !== c.id);
+    data.categories.splice(del, 1);
+    saveDraft(); renderCats();
+  }
+});
+$("addCat").addEventListener("click", () => {
+  const name = prompt("Nombre de la nueva categoría:"); if (!name) return;
+  let id = C.slug(name), k = 2;
+  while (data.categories.some((c) => c.id === id)) id = C.slug(name) + "-" + k++;
+  data.categories.push({ id, name, description: "" });
+  saveDraft(); renderCats();
+});
+
+/* ---------- Platos ---------- */
+function renderFilter() {
+  const cur = $("itemFilter").value || "all";
+  $("itemFilter").innerHTML = `<option value="all">Todas las categorías</option>` +
+    data.categories.map((c) => `<option value="${C.escape(c.id)}">${C.escape(c.name)}</option>`).join("");
+  $("itemFilter").value = [...$("itemFilter").options].some((o) => o.value === cur) ? cur : "all";
+}
+$("itemFilter").addEventListener("change", renderItems);
+
+function catOptions(sel) {
+  return data.categories.map((c) => `<option value="${C.escape(c.id)}"${c.id === sel ? " selected" : ""}>${C.escape(c.name)}</option>`).join("");
+}
+function itemSummary(i) {
+  const cat = data.categories.find((c) => c.id === i.categoryId);
+  return `<img src="${C.escape(i.image || "")}" alt="">
+    <div class="t"><b>${C.escape(i.name || "Sin nombre")}${i.available === false ? '<span class="tag">Agotado</span>' : ""}</b><span>${C.escape(cat ? cat.name : "Sin categoría")}</span></div>
+    <span class="price">${C.formatPrice(i.price, data.business.currency)}</span>`;
+}
+function renderItems(openId) {
+  const f = $("itemFilter").value || "all";
+  const list = data.items.filter((i) => f === "all" || i.categoryId === f);
+  $("items").innerHTML = list.map((i) => `<details class="item" data-id="${C.escape(i.id)}"${i.id === openId ? " open" : ""}>
+    <summary>${itemSummary(i)}</summary>
+    <div class="content">
+      <label>Foto</label>
+      <div class="imgpick">
+        <img src="${C.escape(i.image || "")}" alt="" data-preview>
+        <div><button class="btn sm" data-act="pick">Cambiar foto</button> <input type="file" accept="image/*" hidden data-file></div>
+      </div>
+      <label>Nombre</label><input type="text" data-f="name" value="${C.escape(i.name)}">
+      <label>Descripción</label><textarea data-f="description">${C.escape(i.description || "")}</textarea>
+      <div class="row">
+        <div><label>Precio <span class="hint">· sin puntos, ej. 18000</span></label><input type="number" min="0" step="100" inputmode="numeric" data-f="price" value="${Number(i.price) || 0}"></div>
+        <div><label>Categoría</label><select data-f="categoryId">${catOptions(i.categoryId)}</select></div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" data-f="featured"${i.featured ? " checked" : ""}> Recomendado</label>
+        <label><input type="checkbox" data-f="available"${i.available !== false ? " checked" : ""}> Disponible</label>
+      </div>
+      <div class="actions">
+        <button class="btn sm" data-act="up">↑ Subir</button>
+        <button class="btn sm" data-act="down">↓ Bajar</button>
+        <button class="btn sm danger" data-act="del">Eliminar plato</button>
+      </div>
+    </div>
+  </details>`).join("") || '<p class="hint">No hay platos en esta categoría.</p>';
+}
+function itemFrom(el) {
+  const d = el.closest(".item"); if (!d) return {};
+  return { d, item: data.items.find((i) => i.id === d.dataset.id) };
+}
+$("items").addEventListener("input", (e) => {
+  const f = e.target.dataset.f; if (!f) return;
+  const { d, item } = itemFrom(e.target);
+  if (e.target.type === "checkbox") item[f] = e.target.checked;
+  else if (f === "price") item[f] = Number(e.target.value) || 0;
+  else item[f] = e.target.value;
+  d.querySelector("summary").innerHTML = itemSummary(item);
+  saveDraft();
+});
+$("items").addEventListener("change", (e) => {
+  if (e.target.dataset.f === "categoryId") { const { item } = itemFrom(e.target); item.categoryId = e.target.value; saveDraft(); renderCats(); renderItems(item.id); }
+});
+$("items").addEventListener("click", async (e) => {
+  const act = e.target.dataset.act; if (!act) return;
+  const { d, item } = itemFrom(e.target);
+  if (act === "pick") d.querySelector("[data-file]").click();
+  if (act === "del") {
+    if (!confirm(`¿Eliminar “${item.name}”?`)) return;
+    data.items = data.items.filter((i) => i !== item); saveDraft(); renderItems(); renderCats();
+  }
+  if (act === "up" || act === "down") {
+    // Mueve el plato respecto al plato vecino de su misma categoría.
+    const same = data.items.filter((i) => i.categoryId === item.categoryId);
+    const pos = same.indexOf(item), other = same[pos + (act === "up" ? -1 : 1)];
+    if (!other) return;
+    const a = data.items.indexOf(item), b = data.items.indexOf(other);
+    [data.items[a], data.items[b]] = [data.items[b], data.items[a]];
+    saveDraft(); renderItems(item.id);
+  }
+});
+$("items").addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-file]")) return;
+  const f = e.target.files[0]; if (!f) return;
+  const { d, item } = itemFrom(e.target);
+  item.image = await readImage(f);
+  d.querySelector("[data-preview]").src = item.image;
+  d.querySelector("summary").innerHTML = itemSummary(item);
+  saveDraft();
+});
+$("addItem").addEventListener("click", () => {
+  if (!data.categories.length) { alert("Primero crea una categoría."); showTab("categorias"); return; }
+  const f = $("itemFilter").value;
+  const item = { id: "i" + Date.now().toString(36), categoryId: f !== "all" ? f : data.categories[0].id, name: "Nuevo plato", description: "", price: 0, image: "", featured: false, available: true };
+  data.items.push(item); saveDraft(); renderItems(item.id); renderCats();
+  document.querySelector(`.item[data-id="${item.id}"]`)?.scrollIntoView({ behavior: "smooth" });
+});
+
+/* ---------- GitHub ---------- */
+function loadGithub() {
+  let g = JSON.parse(localStorage.getItem(GH_KEY) || "null");
+  if (!g) {
+    // Si la web está en GitHub Pages (usuario.github.io/repo) se adivina el repositorio.
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+    g = { owner: m ? m[1] : "", repo: m ? (location.pathname.split("/")[1] || m[1] + ".github.io") : "", branch: "main", token: "" };
+  }
+  document.querySelectorAll("[data-g]").forEach((el) => { el.value = g[el.dataset.g] || ""; });
+}
+function githubConfig() {
+  const g = {}; document.querySelectorAll("[data-g]").forEach((el) => { g[el.dataset.g] = el.value.trim(); });
+  g.branch ||= "main";
+  localStorage.setItem(GH_KEY, JSON.stringify(g));
+  return g;
+}
+document.querySelectorAll("[data-g]").forEach((el) => el.addEventListener("change", githubConfig));
+$("forget").addEventListener("click", () => { $("g-token").value = ""; githubConfig(); alert("Token eliminado de este navegador."); });
+
+function log(msg) { const l = $("log"); l.style.display = "block"; l.innerHTML += msg + "\n"; l.scrollTop = l.scrollHeight; }
+
+async function gh(g, path, opts = {}) {
+  const res = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}${path}`, {
+    ...opts,
+    headers: { Authorization: `Bearer ${g.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const hint = res.status === 401 ? " (token inválido o vencido)" : res.status === 404 ? " (revisa usuario, repositorio, rama y permisos del token)" : "";
+    throw new Error(`GitHub respondió ${res.status}${hint}: ${body.message || ""}`);
+  }
+  return res.json();
+}
+
+$("publish").addEventListener("click", async () => {
+  const g = githubConfig();
+  if (!g.owner || !g.repo || !g.token) { alert("Completa usuario, repositorio y token."); return; }
+  const btn = $("publish"); btn.disabled = true; $("log").innerHTML = "";
+  try {
+    log("Conectando con GitHub…");
+    const ref = await gh(g, `/git/ref/heads/${encodeURIComponent(g.branch)}`);
+    const baseCommit = await gh(g, `/git/commits/${ref.object.sha}`);
+    const out = JSON.parse(JSON.stringify(data));
+    const tree = [];
+    const stamp = Date.now().toString(36);
+
+    // Fotos nuevas (guardadas en el borrador como data URL) se suben como archivos en img/uploads/.
+    const uploads = [];
+    if (out.business.logo?.startsWith("data:")) uploads.push({ obj: out.business, key: "logo", name: "logo" });
+    out.items.forEach((i) => { if (i.image?.startsWith("data:")) uploads.push({ obj: i, key: "image", name: C.slug(i.name) }); });
+    for (const [n, u] of uploads.entries()) {
+      const b64 = u.obj[u.key].split(",")[1];
+      const path = `img/uploads/${u.name}-${stamp}${n}.jpg`;
+      log(`Subiendo foto ${n + 1} de ${uploads.length}: ${path}`);
+      const blob = await gh(g, "/git/blobs", { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+      tree.push({ path, mode: "100644", type: "blob", sha: blob.sha });
+      u.obj[u.key] = path;
+    }
+
+    log("Guardando data/menu.json…");
+    const json = JSON.stringify(out, null, 2) + "\n";
+    const blob = await gh(g, "/git/blobs", { method: "POST", body: JSON.stringify({ content: json, encoding: "utf-8" }) });
+    tree.push({ path: "data/menu.json", mode: "100644", type: "blob", sha: blob.sha });
+
+    const newTree = await gh(g, "/git/trees", { method: "POST", body: JSON.stringify({ base_tree: baseCommit.tree.sha, tree }) });
+    const commit = await gh(g, "/git/commits", { method: "POST", body: JSON.stringify({
+      message: `Actualizar menú desde el panel (${new Date().toLocaleString("es-CO")})`,
+      tree: newTree.sha, parents: [ref.object.sha],
+    }) });
+    await gh(g, `/git/refs/heads/${encodeURIComponent(g.branch)}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+
+    log(`<span class="ok">¡Listo! Cambios publicados.</span> La web se actualiza en 1 o 2 minutos.`);
+    // El borrador ya está en GitHub; se borra la copia local.
+    localStorage.removeItem(C.DRAFT_KEY);
+    dirty = false; setStatus();
+  } catch (err) {
+    log("✕ " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------- Copia de seguridad ---------- */
+$("export").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "menu.json"; a.click();
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d.business || !Array.isArray(d.items)) throw new Error();
+    data = d; data.categories ||= []; saveDraft();
+    renderBusiness(); renderCats(); renderItems();
+    alert("Menú cargado. Revisa y publica cuando quieras.");
+  } catch { alert("Ese archivo no parece un menu.json válido."); }
+});
+$("discard").addEventListener("click", async () => {
+  if (!confirm("¿Descartar todos los cambios sin publicar?")) return;
+  localStorage.removeItem(C.DRAFT_KEY);
+  dirty = false; await init();
+});
+
+init();
+</script>
+</body>
+</html>

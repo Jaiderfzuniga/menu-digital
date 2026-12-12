@@ -1,0 +1,34 @@
+# Menú digital
+
+Web de menú para celulares, sin servidor ni base de datos. Todo el contenido vive en `data/menu.json` y las fotos en `img/`.
+
+- `index.html`: la carta pública (logo, nombre, eslogan, dirección con botón a Google Maps, categorías filtrables, buscador, platos con foto, descripción y precio).
+- `admin.html`: el panel de edición. Se abre en `tu-web/admin.html`.
+
+## Publicar la web (GitHub Pages)
+
+1. Sube esta carpeta a un repositorio de GitHub.
+2. En el repositorio: Settings › Pages › Source: "Deploy from a branch" › rama `main`, carpeta `/ (root)`.
+3. En un minuto la carta queda en `https://TU_USUARIO.github.io/NOMBRE_DEL_REPO/`.
+
+> GitHub Pages gratis requiere que el repositorio sea público. Si lo quieres privado, puedes publicarlo con Netlify, Vercel o Cloudflare Pages conectando el mismo repositorio.
+
+## Editar el menú
+
+1. Abre `admin.html`. Los cambios se guardan como borrador en tu navegador mientras editas.
+2. Usa **Vista previa** para ver cómo queda antes de publicar.
+3. En la pestaña **Publicar**, escribe tu usuario, el repositorio, la rama y un token de GitHub (fine-grained, solo para este repositorio, permiso *Contents: Read and write*). Pulsa **Publicar cambios**: se crea un commit con `data/menu.json` y las fotos nuevas en `img/uploads/`.
+
+El token queda guardado solo en ese navegador. Sin token nadie puede publicar, aunque abra `admin.html`.
+
+Las fotos se reducen automáticamente (máx. 900 px) antes de subirlas para que la carta cargue rápido con datos móviles.
+
+## Probar en tu computador
+
+El navegador no deja leer `menu.json` si abres `index.html` con doble clic. Abre una terminal en esta carpeta y ejecuta:
+
+```
+python -m http.server 8000
+```
+
+Luego entra a http://localhost:8000

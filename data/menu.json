@@ -1,0 +1,32 @@
+{
+  "business": {
+    "name": "La Brasa Urbana",
+    "slogan": "Sabor a la parrilla, hecho con cariño en cada plato.",
+    "logo": "img/logo.svg",
+    "address": "Calle 18 # 25-40, Centro, Pasto, Nariño",
+    "mapsUrl": "",
+    "phone": "+57 300 000 0000",
+    "whatsapp": "573000000000",
+    "hours": "Lun a Dom · 12:00 m – 10:00 pm",
+    "currency": "COP"
+  },
+  "categories": [
+    { "id": "hamburguesas", "name": "Hamburguesas", "description": "Pan artesanal y carne 100% de res a la parrilla." },
+    { "id": "pizzas", "name": "Pizzas", "description": "Masa delgada horneada al momento." },
+    { "id": "ensaladas", "name": "Ensaladas", "description": "Frescas, ligeras y llenas de color." },
+    { "id": "bebidas", "name": "Bebidas", "description": "Para acompañar." },
+    { "id": "postres", "name": "Postres", "description": "El final perfecto." }
+  ],
+  "items": [
+    { "id": "i1", "categoryId": "hamburguesas", "name": "Clásica de la casa", "description": "Carne de res 150 g, queso cheddar, lechuga, tomate, cebolla caramelizada y salsa de la casa. Incluye papas.", "price": 22000, "image": "img/hamburguesa-clasica.svg", "featured": true, "available": true },
+    { "id": "i2", "categoryId": "hamburguesas", "name": "BBQ Tocineta", "description": "Doble carne, tocineta crocante, queso mozzarella, aros de cebolla y salsa BBQ ahumada.", "price": 28000, "image": "img/hamburguesa-bbq.svg", "featured": false, "available": true },
+    { "id": "i3", "categoryId": "pizzas", "name": "Margarita", "description": "Salsa de tomate artesanal, mozzarella fresca y albahaca.", "price": 25000, "image": "img/pizza-margarita.svg", "featured": false, "available": true },
+    { "id": "i4", "categoryId": "pizzas", "name": "Hawaiana", "description": "Jamón, piña caramelizada y doble queso. Tamaño mediano (6 porciones).", "price": 30000, "image": "img/pizza-hawaiana.svg", "featured": true, "available": true },
+    { "id": "i5", "categoryId": "ensaladas", "name": "César con pollo", "description": "Lechuga romana, pollo a la plancha, crutones, parmesano y aderezo césar.", "price": 19000, "image": "img/ensalada-cesar.svg", "featured": false, "available": true },
+    { "id": "i6", "categoryId": "ensaladas", "name": "Frutal", "description": "Mix de lechugas, fresas, mango, nueces y vinagreta de maracuyá.", "price": 17000, "image": "img/ensalada-frutal.svg", "featured": false, "available": true },
+    { "id": "i7", "categoryId": "bebidas", "name": "Limonada de coco", "description": "Cremosa y refrescante. 16 oz.", "price": 9000, "image": "img/limonada-coco.svg", "featured": false, "available": true },
+    { "id": "i8", "categoryId": "bebidas", "name": "Jugo natural", "description": "En agua o en leche: mora, lulo, maracuyá o mango.", "price": 7000, "image": "img/jugo-natural.svg", "featured": false, "available": true },
+    { "id": "i9", "categoryId": "bebidas", "name": "Gaseosa", "description": "Personal 400 ml.", "price": 4500, "image": "img/gaseosa.svg", "featured": false, "available": true },
+    { "id": "i10", "categoryId": "postres", "name": "Brownie con helado", "description": "Brownie tibio de chocolate con bola de helado de vainilla.", "price": 12000, "image": "img/brownie.svg", "featured": false, "available": false }
+  ]
+}
