@@ -39,6 +39,17 @@ Las fotos se reducen automáticamente (máx. 900 px) antes de subirlas para que 
 - **Categorías**: crear, renombrar, ordenar y borrar.
 - **Platos**: foto, nombre, descripción, precio, categoría, "Recomendado" (el primero recomendado de cada categoría sale grande con foto circular) y "Disponible".
 
+## Funciones extra
+
+- **Pedido por WhatsApp**: botón + en cada plato y un carrito que envía el pedido (con mesa, tipo de entrega, nombre y nota) al WhatsApp del negocio. Se activa en Negocio › Pedidos por WhatsApp.
+- **QR**: pestaña QR del panel. Imprime o descarga un QR general o uno por mesa (`?mesa=N`).
+- **Etiquetas**: Nuevo, Picante, Vegetariano, Recomendado, Agotado y Ocultar.
+- **Horario en vivo**: horario semanal y zona horaria; la carta muestra "Abierto ahora" o "Cerrado".
+- **Fotos livianas**: se reducen y se comprimen (WebP) en el navegador antes de subirlas.
+- **Redes**: Instagram, Facebook, TikTok, WhatsApp y teléfono.
+- **Turistas**: botón EN con textos en inglés opcionales, y segunda moneda con tasa fija.
+- **Estadísticas**: código de GoatCounter (gratis para uso personal o no comercial; revisa sus condiciones). Registra visitas, platos abiertos (`plato/…`), agregados al pedido (`pedido/…`) y pedidos enviados.
+
 ## Probar en tu computador
 
 El navegador no deja leer `menu.json` si abres `index.html` con doble clic. Abre una terminal en esta carpeta y ejecuta:

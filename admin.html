@@ -61,7 +61,34 @@
     .log { font:12px/1.5 ui-monospace,monospace; background:#141414; color:#e5e5e5; border-radius:10px; padding:10px; white-space:pre-wrap; margin-top:12px; display:none; max-height:240px; overflow:auto; }
     .ok { color:var(--ok); font-weight:700; }
     ol.steps { padding-left:18px; margin:6px 0 0; color:var(--muted); font-size:.88rem; }
+    .week-row { display:grid; grid-template-columns: 110px auto 1fr 1fr; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+    .week-row label { margin:0; display:flex; gap:6px; align-items:center; text-transform:capitalize; }
+    .week-row input[type=time] { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; }
+    .week-row.off input[type=time] { opacity:.35; }
+    @media (max-width:560px){ .week-row { grid-template-columns: 1fr 1fr; } .week-row .sep { display:none; } }
+    body.no-en .en { display:none; }
+    .en { background:#f8fafc; border:1px dashed var(--line); border-radius:10px; padding:4px 12px 12px; margin-top:12px; }
+    .en summary { cursor:pointer; font-weight:700; font-size:.85rem; padding:8px 0; }
+    .switch { display:flex; align-items:center; gap:10px; margin-top:12px; font-weight:600; }
+    .switch input { width:20px; height:20px; }
+    .toast { position:fixed; left:50%; bottom:76px; transform:translateX(-50%); background:#141414; color:#fff; padding:9px 16px; border-radius:999px; font-size:.85rem; font-weight:600; opacity:0; transition:opacity .25s; pointer-events:none; z-index:30; }
+    .toast.on { opacity:1; }
+    .qr-sheet { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:14px; margin-top:14px; }
+    .qr-card { background:#161616; color:#f6eadb; border-radius:18px; padding:18px 14px; text-align:center; border:4px solid #f26a1b; break-inside:avoid; }
+    .qr-card img.lg { width:64px; height:64px; border-radius:50%; object-fit:cover; margin:0 auto 6px; border:3px solid #f26a1b; background:#fff; }
+    .qr-card h3 { margin:0; font:400 1.6rem "Bebas Neue","Oswald",sans-serif; letter-spacing:.04em; text-transform:uppercase; }
+    .qr-card .scan { font-family:"Pacifico",cursive; color:#f26a1b; font-size:1.05rem; margin:2px 0 10px; }
+    .qr-card canvas, .qr-card .qrimg { background:#fff; padding:10px; border-radius:12px; width:100%; max-width:190px; height:auto; display:block; margin:0 auto; }
+    .qr-card .mesa { margin-top:10px; display:inline-block; background:#f26a1b; color:#fff; font-weight:800; padding:4px 14px; border-radius:999px; }
+    @media print {
+      body { background:#fff; }
+      header, .bar, .panel:not(#p-qr), #p-qr .box, .toast { display:none !important; }
+      #p-qr { display:block !important; } main { padding:0; max-width:none; }
+      .qr-sheet { grid-template-columns: repeat(2, 1fr); gap:10mm; }
+      .qr-card { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Pacifico&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
@@ -74,6 +101,7 @@
     <button data-tab="ofertas">Ofertas</button>
     <button data-tab="categorias">Categorías</button>
     <button data-tab="platos">Platos</button>
+    <button data-tab="qr">QR</button>
     <button data-tab="publicar">Publicar</button>
   </nav>
 </header>
@@ -104,6 +132,7 @@
       <input type="text" id="b-name" data-b="name">
       <label for="b-slogan">Eslogan o descripción corta</label>
       <input type="text" id="b-slogan" data-b="slogan">
+      <div class="en" data-enbox><label for="b-slogan-en" style="margin-top:10px">Eslogan en inglés</label><input type="text" id="b-slogan-en" data-b="slogan_en"></div>
     </div>
     <div class="box">
       <h2>Ubicación y contacto</h2>
@@ -117,11 +146,66 @@
         <div><label for="b-wa">WhatsApp <span class="hint">· con indicativo, ej. 573001234567</span></label><input type="text" id="b-wa" data-b="whatsapp"></div>
       </div>
       <div class="row">
-        <div><label for="b-hours">Horario</label><input type="text" id="b-hours" data-b="hours"></div>
         <div><label for="b-cur">Moneda</label>
           <select id="b-cur" data-b="currency"><option>COP</option><option>USD</option><option>MXN</option><option>EUR</option><option>PEN</option></select>
         </div>
+        <div><label for="b-hours">Horario en texto <span class="hint">· solo si no llenas el horario semanal</span></label><input type="text" id="b-hours" data-b="hours"></div>
       </div>
+    </div>
+
+    <div class="box">
+      <h2>Horario semanal <span class="hint">· la carta muestra “Abierto ahora” o “Cerrado” según la hora</span></h2>
+      <div id="week"></div>
+      <label for="b-tz">Zona horaria</label>
+      <select id="b-tz" data-b="timezone">
+        <option value="America/Bogota">Colombia / Perú / Ecuador (Bogotá)</option>
+        <option value="America/Mexico_City">México (Ciudad de México)</option>
+        <option value="America/Caracas">Venezuela</option>
+        <option value="America/Santiago">Chile</option>
+        <option value="America/Argentina/Buenos_Aires">Argentina</option>
+        <option value="America/New_York">EE. UU. (Este)</option>
+        <option value="Europe/Madrid">España</option>
+      </select>
+      <p class="hint">Si cierras después de medianoche, pon por ejemplo abre 18:00 y cierra 02:00.</p>
+    </div>
+
+    <div class="box">
+      <h2>Redes sociales</h2>
+      <div class="row">
+        <div><label for="b-ig">Instagram <span class="hint">· usuario o enlace</span></label><input type="text" id="b-ig" data-b="instagram" placeholder="@turestaurante"></div>
+        <div><label for="b-fb">Facebook</label><input type="text" id="b-fb" data-b="facebook" placeholder="turestaurante"></div>
+      </div>
+      <label for="b-tt">TikTok</label><input type="text" id="b-tt" data-b="tiktok" placeholder="@turestaurante">
+      <p class="hint">WhatsApp y teléfono se toman de “Ubicación y contacto”. Los que dejes vacíos no aparecen.</p>
+    </div>
+
+    <div class="box">
+      <h2>Pedidos por WhatsApp</h2>
+      <label class="switch"><input type="checkbox" id="b-orders"> Permitir que los clientes armen su pedido y lo envíen a tu WhatsApp</label>
+      <p class="hint">Usa el número de WhatsApp de arriba. Los platos agotados no se pueden pedir. Si el cliente escanea el QR de una mesa, el pedido incluye el número de mesa.</p>
+    </div>
+
+    <div class="box">
+      <h2>Turistas: idioma y moneda</h2>
+      <label class="switch"><input type="checkbox" id="b-english"> Mostrar botón de inglés (EN)</label>
+      <p class="hint">Al activarlo aparecen campos “en inglés” en platos, categorías y ofertas. Si dejas uno vacío, se muestra en español.</p>
+      <div class="row">
+        <div><label for="b-altcode">Segunda moneda</label>
+          <select id="b-altcode"><option value="">Ninguna</option><option>USD</option><option>EUR</option><option>MXN</option><option>PEN</option><option>BRL</option></select></div>
+        <div><label for="b-altrate">¿Cuánto vale 1 de esa moneda en tu moneda? <span class="hint">· ej. 1 USD = 4000 COP</span></label><input type="number" min="0" step="any" id="b-altrate" placeholder="4000"></div>
+      </div>
+      <p class="hint">El cliente toca el botón de moneda y ve los precios aproximados. El pedido siempre se envía en tu moneda.</p>
+    </div>
+
+    <div class="box">
+      <h2>Estadísticas de visitas (gratis)</h2>
+      <label for="b-gc">Código de GoatCounter <span class="hint">· la parte antes de .goatcounter.com</span></label>
+      <input type="text" id="b-gc" data-b="goatcounter" placeholder="mirestaurante">
+      <ol class="steps">
+        <li>Crea una cuenta en <a href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">goatcounter.com/signup</a> y elige un código (ej. <b>mirestaurante</b>).</li>
+        <li>Escríbelo aquí y publica.</li>
+        <li>Mira tus números en <a id="gc-link" target="_blank" rel="noopener">tu panel de GoatCounter</a>: visitas, platos más abiertos (plato/…), platos agregados al pedido (pedido/…) y pedidos enviados.</li>
+      </ol>
     </div>
   </section>
 
@@ -146,6 +230,25 @@
     <div class="filter"><select id="itemFilter"></select></div>
     <div id="items"></div>
     <div class="actions"><button class="btn primary" id="addItem">+ Agregar plato</button></div>
+  </section>
+
+  <!-- QR -->
+  <section class="panel" id="p-qr">
+    <div class="box">
+      <h2>Código QR para las mesas</h2>
+      <label for="qr-url">Dirección de tu carta</label>
+      <input type="url" id="qr-url">
+      <div class="row">
+        <div><label for="qr-tables">Número de mesas <span class="hint">· 0 = un solo QR general</span></label><input type="number" min="0" max="60" id="qr-tables" value="0"></div>
+        <div><label for="qr-text">Texto del QR</label><input type="text" id="qr-text" value="Escanea y mira nuestra carta"></div>
+      </div>
+      <p class="hint">Con mesas, cada QR lleva su número y el pedido por WhatsApp dice de qué mesa viene.</p>
+      <div class="actions">
+        <button class="btn primary" onclick="window.print()">Imprimir</button>
+        <button class="btn" id="qr-png">Descargar PNG</button>
+      </div>
+    </div>
+    <div class="qr-sheet" id="qr-sheet"></div>
   </section>
 
   <!-- PUBLICAR -->
@@ -193,7 +296,9 @@
   <button class="btn primary" onclick="showTab('publicar')">Publicar</button>
 </div></div>
 
+<div class="toast" id="toast"></div>
 <script src="assets/common.js"></script>
+<script src="assets/qrcode.js"></script>
 <script>
 const C = window.MenuCommon;
 const $ = (id) => document.getElementById(id);
@@ -231,18 +336,23 @@ function showTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + name));
   if (name === "platos") renderItems();
+  if (name === "qr") renderQR();
   window.scrollTo(0, 0);
 }
 $("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
 
 /* ---------- Imágenes: se reducen en el navegador antes de guardar ---------- */
+// Las fotos se reducen de tamaño y se comprimen en el navegador antes de guardarlas,
+// para que la carta cargue rápido con datos móviles.
+const canWebp = (() => { try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); } catch (e) { return false; } })();
+function kb(bytes) { return bytes > 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB"; }
 function readImage(file, maxSize = 900) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
     reader.onload = () => {
       const img = new Image();
-      img.onerror = reject;
+      img.onerror = () => { alert("No se pudo leer esa imagen. Prueba con JPG o PNG."); reject(); };
       img.onload = () => {
         const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
@@ -250,19 +360,32 @@ function readImage(file, maxSize = 900) {
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
+        const url = canvas.toDataURL(canWebp ? "image/webp" : "image/jpeg", canWebp ? 0.8 : 0.78);
+        const after = Math.round((url.length - url.indexOf(",") - 1) * 3 / 4);
+        toast(`Foto optimizada: ${kb(file.size)} → ${kb(after)}`);
+        resolve(url);
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
 }
+let toastTimer;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2600); }
 
 /* ---------- Negocio ---------- */
 function renderBusiness() {
   const b = data.business;
+  b.timezone ||= "America/Bogota";
   document.querySelectorAll("[data-b]").forEach((el) => { el.value = b[el.dataset.b] ?? ""; });
+  $("b-orders").checked = b.orders !== false;
+  $("b-english").checked = !!b.english;
+  $("b-altcode").value = b.altCurrency?.code || "";
+  $("b-altrate").value = b.altCurrency?.rate || "";
+  $("gc-link").href = b.goatcounter ? `https://${b.goatcounter}.goatcounter.com` : "https://www.goatcounter.com";
+  renderWeek(); applyEnglish(); renderQR();
   $("b-logo-img").src = b.logo || "";
   $("b-cover-img").src = b.cover || "";
   $("b-maps-test").href = C.mapsLink(b);
@@ -270,6 +393,41 @@ function renderBusiness() {
 document.querySelectorAll("[data-b]").forEach((el) => {
   el.addEventListener("input", () => { data.business[el.dataset.b] = el.value; $("b-maps-test").href = C.mapsLink(data.business); saveDraft(); });
 });
+$("b-orders").addEventListener("change", (e) => { data.business.orders = e.target.checked; saveDraft(); });
+$("b-english").addEventListener("change", (e) => { data.business.english = e.target.checked; saveDraft(); applyEnglish(); });
+function saveAlt() {
+  const code = $("b-altcode").value, rate = Number($("b-altrate").value) || 0;
+  data.business.altCurrency = code && rate > 0 ? { code, rate } : null;
+  saveDraft();
+}
+$("b-altcode").addEventListener("change", saveAlt);
+$("b-altrate").addEventListener("input", saveAlt);
+$("b-gc").addEventListener("input", () => { $("gc-link").href = `https://${data.business.goatcounter}.goatcounter.com`; });
+// Muestra u oculta los campos en inglés de todo el panel.
+function applyEnglish() { document.body.classList.toggle("no-en", !data.business.english); }
+
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function renderWeek() {
+  const sch = data.business.schedule || {};
+  $("week").innerHTML = DAY_ORDER.map((d) => {
+    const s = sch[String(d)];
+    return `<div class="week-row${s ? "" : " off"}" data-day="${d}">
+      <label><input type="checkbox" data-wopen${s ? " checked" : ""}> ${C.DAYS.es[d]}</label>
+      <span class="sep hint">${s ? "abre" : "cerrado"}</span>
+      <input type="time" data-wfrom value="${s?.open || "12:00"}" ${s ? "" : "disabled"}>
+      <input type="time" data-wto value="${s?.close || "22:00"}" ${s ? "" : "disabled"}>
+    </div>`;
+  }).join("");
+}
+$("week").addEventListener("input", (e) => {
+  const row = e.target.closest("[data-day]"); if (!row) return;
+  const sch = (data.business.schedule ||= {});
+  const on = row.querySelector("[data-wopen]").checked;
+  sch[row.dataset.day] = on ? { open: row.querySelector("[data-wfrom]").value || "12:00", close: row.querySelector("[data-wto]").value || "22:00" } : null;
+  saveDraft();
+  if (e.target.matches("[data-wopen]")) renderWeek();
+});
+
 $("b-logo-file").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
   data.business.logo = await readImage(f, 400);
@@ -302,6 +460,11 @@ function renderOffers(openId) {
       </div>
       <label>Etiqueta <span class="hint">· corta, ej. 2x1, Combo, Solo hoy</span></label><input type="text" data-of="tag" value="${C.escape(o.tag || "")}">
       <label>Título</label><input type="text" data-of="title" value="${C.escape(o.title || "")}">
+      <details class="en"><summary>🇺🇸 En inglés (opcional)</summary>
+        <label>Etiqueta en inglés</label><input type="text" data-of="tag_en" value="${C.escape(o.tag_en || "")}">
+        <label>Título en inglés</label><input type="text" data-of="title_en" value="${C.escape(o.title_en || "")}">
+        <label>Descripción en inglés</label><textarea data-of="description_en">${C.escape(o.description_en || "")}</textarea>
+      </details>
       <label>Descripción</label><textarea data-of="description">${C.escape(o.description || "")}</textarea>
       <div class="row">
         <div><label>Precio de oferta</label><input type="number" min="0" step="100" inputmode="numeric" data-of="price" value="${Number(o.price) || ""}"></div>
@@ -357,6 +520,7 @@ function renderCats() {
       <div>
         <input type="text" value="${C.escape(c.name)}" data-cat="${idx}" data-f="name" placeholder="Nombre">
         <input type="text" value="${C.escape(c.description || "")}" data-cat="${idx}" data-f="description" placeholder="Frase corta (opcional)" style="margin-top:6px">
+        <div class="en" style="padding-top:8px"><input type="text" value="${C.escape(c.name_en || "")}" data-cat="${idx}" data-f="name_en" placeholder="🇺🇸 Nombre en inglés"><input type="text" value="${C.escape(c.description_en || "")}" data-cat="${idx}" data-f="description_en" placeholder="🇺🇸 Frase en inglés" style="margin-top:6px"></div>
         <div class="hint" style="margin-top:4px">${n} plato(s)</div>
       </div>
       <div class="btns">
@@ -413,7 +577,7 @@ function catOptions(sel) {
 function itemSummary(i) {
   const cat = data.categories.find((c) => c.id === i.categoryId);
   return `<img src="${C.escape(i.image || "")}" alt="">
-    <div class="t"><b>${C.escape(i.name || "Sin nombre")}${i.available === false ? '<span class="tag">Agotado</span>' : ""}</b><span>${C.escape(cat ? cat.name : "Sin categoría")}</span></div>
+    <div class="t"><b>${C.escape(i.name || "Sin nombre")}${i.available === false ? '<span class="tag">Agotado</span>' : ""}${i.hidden ? '<span class="tag" style="background:#e5e7eb;color:#374151">Oculto</span>' : ""}</b><span>${C.escape(cat ? cat.name : "Sin categoría")}</span></div>
     <span class="price">${C.formatPrice(i.price, data.business.currency)}</span>`;
 }
 function renderItems(openId) {
@@ -433,10 +597,19 @@ function renderItems(openId) {
         <div><label>Precio <span class="hint">· sin puntos, ej. 18000</span></label><input type="number" min="0" step="100" inputmode="numeric" data-f="price" value="${Number(i.price) || 0}"></div>
         <div><label>Categoría</label><select data-f="categoryId">${catOptions(i.categoryId)}</select></div>
       </div>
-      <div class="checks">
-        <label><input type="checkbox" data-f="featured"${i.featured ? " checked" : ""}> Recomendado</label>
-        <label><input type="checkbox" data-f="available"${i.available !== false ? " checked" : ""}> Disponible</label>
+      <label>Etiquetas</label>
+      <div class="checks" style="flex-wrap:wrap;margin-top:4px">
+        ${Object.entries(C.TAGS).map(([k, tg]) => `<label><input type="checkbox" data-tag="${k}"${(i.tags || []).includes(k) ? " checked" : ""}> ${tg.icon} ${tg.es}</label>`).join("")}
+        <label><input type="checkbox" data-f="featured"${i.featured ? " checked" : ""}> ⭐ Recomendado</label>
       </div>
+      <div class="checks" style="flex-wrap:wrap">
+        <label><input type="checkbox" data-soldout${i.available === false ? " checked" : ""}> Agotado <span class="hint">(se ve gris y no se puede pedir)</span></label>
+        <label><input type="checkbox" data-f="hidden"${i.hidden ? " checked" : ""}> Ocultar de la carta <span class="hint">(sin borrarlo)</span></label>
+      </div>
+      <details class="en"><summary>🇺🇸 En inglés (opcional)</summary>
+        <label>Nombre en inglés</label><input type="text" data-f="name_en" value="${C.escape(i.name_en || "")}">
+        <label>Descripción en inglés</label><textarea data-f="description_en">${C.escape(i.description_en || "")}</textarea>
+      </details>
       <div class="actions">
         <button class="btn sm" data-act="up">↑ Subir</button>
         <button class="btn sm" data-act="down">↓ Bajar</button>
@@ -450,6 +623,16 @@ function itemFrom(el) {
   return { d, item: data.items.find((i) => i.id === d.dataset.id) };
 }
 $("items").addEventListener("input", (e) => {
+  if (e.target.dataset.tag || e.target.hasAttribute("data-soldout")) {
+    const { d, item } = itemFrom(e.target);
+    if (e.target.dataset.tag) {
+      const set = new Set(item.tags || []);
+      e.target.checked ? set.add(e.target.dataset.tag) : set.delete(e.target.dataset.tag);
+      item.tags = [...set];
+    } else item.available = !e.target.checked;
+    d.querySelector("summary").innerHTML = itemSummary(item);
+    saveDraft(); return;
+  }
   const f = e.target.dataset.f; if (!f) return;
   const { d, item } = itemFrom(e.target);
   if (e.target.type === "checkbox") item[f] = e.target.checked;
@@ -555,7 +738,8 @@ $("publish").addEventListener("click", async () => {
     out.items.forEach((i) => { if (i.image?.startsWith("data:")) uploads.push({ obj: i, key: "image", name: C.slug(i.name) }); });
     for (const [n, u] of uploads.entries()) {
       const b64 = u.obj[u.key].split(",")[1];
-      const path = `img/uploads/${u.name}-${stamp}${n}.jpg`;
+      const ext = u.obj[u.key].startsWith("data:image/webp") ? "webp" : "jpg";
+      const path = `img/uploads/${u.name}-${stamp}${n}.${ext}`;
       log(`Subiendo foto ${n + 1} de ${uploads.length}: ${path}`);
       const blob = await gh(g, "/git/blobs", { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
       tree.push({ path, mode: "100644", type: "blob", sha: blob.sha });
@@ -607,6 +791,58 @@ $("discard").addEventListener("click", async () => {
   if (!confirm("¿Descartar todos los cambios sin publicar?")) return;
   localStorage.removeItem(C.DRAFT_KEY);
   dirty = false; await init();
+});
+
+/* ---------- Códigos QR ---------- */
+function publicUrl() {
+  return location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
+}
+function qrDataUrl(text, size = 8) {
+  const qr = qrcode(0, "M");
+  qr.addData(text); qr.make();
+  return qr.createDataURL(size, 2);
+}
+function qrCards() {
+  const url = ($("qr-url").value || publicUrl()).trim();
+  const n = Math.min(60, Math.max(0, Number($("qr-tables").value) || 0));
+  const list = n ? Array.from({ length: n }, (_, k) => ({ mesa: k + 1, url: url + (url.includes("?") ? "&" : "?") + "mesa=" + (k + 1) })) : [{ mesa: null, url }];
+  return list;
+}
+function renderQR() {
+  if (!$("qr-url").value) $("qr-url").value = publicUrl();
+  const b = data.business;
+  $("qr-sheet").innerHTML = qrCards().map((c) => `<div class="qr-card">
+      ${b.logo ? `<img class="lg" src="${C.escape(b.logo)}" alt="">` : ""}
+      <h3>${C.escape(b.name || "")}</h3>
+      <div class="scan">${C.escape($("qr-text").value)}</div>
+      <img class="qrimg" src="${qrDataUrl(c.url)}" alt="QR ${C.escape(c.url)}">
+      ${c.mesa ? `<div class="mesa">Mesa ${c.mesa}</div>` : ""}
+    </div>`).join("");
+}
+["qr-url", "qr-tables", "qr-text"].forEach((id) => $(id).addEventListener("input", renderQR));
+$("qr-png").addEventListener("click", async () => {
+  // Dibuja cada tarjeta en un lienzo y descarga un PNG por mesa.
+  const b = data.business;
+  const logo = b.logo ? await new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = b.logo; }) : null;
+  for (const c of qrCards()) {
+    const W = 800, H = 1100, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d");
+    x.fillStyle = "#f26a1b"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#161616"; x.beginPath(); x.roundRect(24, 24, W - 48, H - 48, 40); x.fill();
+    let y = 90;
+    if (logo) { x.save(); x.beginPath(); x.arc(W / 2, y + 70, 70, 0, Math.PI * 2); x.clip(); x.drawImage(logo, W / 2 - 70, y, 140, 140); x.restore(); y += 170; }
+    x.fillStyle = "#f6eadb"; x.textAlign = "center";
+    x.font = "88px 'Bebas Neue', Oswald, sans-serif"; x.fillText((b.name || "").toUpperCase(), W / 2, y + 60);
+    x.fillStyle = "#f26a1b"; x.font = "40px Pacifico, cursive"; x.fillText($("qr-text").value, W / 2, y + 120);
+    const qrImg = await new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.src = qrDataUrl(c.url, 12); });
+    const s2 = 460, qx = (W - s2) / 2, qy = y + 160;
+    x.fillStyle = "#fff"; x.beginPath(); x.roundRect(qx - 20, qy - 20, s2 + 40, s2 + 40, 24); x.fill();
+    x.imageSmoothingEnabled = false; x.drawImage(qrImg, qx, qy, s2, s2);
+    if (c.mesa) { x.fillStyle = "#f26a1b"; x.beginPath(); x.roundRect(W / 2 - 130, qy + s2 + 50, 260, 80, 40); x.fill(); x.fillStyle = "#fff"; x.font = "bold 46px Inter, sans-serif"; x.fillText("Mesa " + c.mesa, W / 2, qy + s2 + 106); }
+    const a = document.createElement("a");
+    a.href = cv.toDataURL("image/png"); a.download = `qr-${C.slug(b.name)}${c.mesa ? "-mesa-" + c.mesa : ""}.png`; a.click();
+    await new Promise((r) => setTimeout(r, 250));
+  }
 });
 
 init();

@@ -9,7 +9,46 @@
     "whatsapp": "",
     "hours": "Lun a Dom · 12:00 m – 10:00 pm",
     "currency": "COP",
-    "cover": "img/portada.svg"
+    "cover": "img/portada.svg",
+    "timezone": "America/Bogota",
+    "schedule": {
+      "0": {
+        "open": "12:00",
+        "close": "22:00"
+      },
+      "1": null,
+      "2": {
+        "open": "12:00",
+        "close": "22:00"
+      },
+      "3": {
+        "open": "12:00",
+        "close": "22:00"
+      },
+      "4": {
+        "open": "12:00",
+        "close": "22:00"
+      },
+      "5": {
+        "open": "12:00",
+        "close": "22:00"
+      },
+      "6": {
+        "open": "12:00",
+        "close": "22:00"
+      }
+    },
+    "orders": true,
+    "instagram": "",
+    "facebook": "",
+    "tiktok": "",
+    "english": false,
+    "altCurrency": {
+      "code": "USD",
+      "rate": 4000
+    },
+    "goatcounter": "",
+    "slogan_en": "Write your slogan in English here."
   },
   "offers": [
     {
@@ -20,7 +59,10 @@
       "price": 22000,
       "oldPrice": 44000,
       "image": "img/hamburguesa-clasica.svg",
-      "active": true
+      "active": true,
+      "tag_en": "2x1 Tuesdays",
+      "title_en": "Classic Burger 2x1",
+      "description_en": "Every Tuesday, two House Classics for the price of one."
     },
     {
       "id": "o2",
@@ -30,34 +72,47 @@
       "price": 38000,
       "oldPrice": 44000,
       "image": "img/pizza-hawaiana.svg",
-      "active": true
+      "active": true,
+      "tag_en": "Combo",
+      "title_en": "Pizza + 2 drinks",
+      "description_en": "Medium Hawaiian pizza with two fresh juices."
     }
   ],
   "categories": [
     {
       "id": "hamburguesas",
       "name": "Hamburguesas",
-      "description": "Pan artesanal y carne 100% de res a la parrilla."
+      "description": "Pan artesanal y carne 100% de res a la parrilla.",
+      "name_en": "Burgers",
+      "description_en": "Artisan bun and 100% beef, flame-grilled."
     },
     {
       "id": "pizzas",
       "name": "Pizzas",
-      "description": "Masa delgada horneada al momento."
+      "description": "Masa delgada horneada al momento.",
+      "name_en": "Pizzas",
+      "description_en": "Thin crust, baked to order."
     },
     {
       "id": "ensaladas",
       "name": "Ensaladas",
-      "description": "Frescas, ligeras y llenas de color."
+      "description": "Frescas, ligeras y llenas de color.",
+      "name_en": "Salads",
+      "description_en": "Fresh, light and colorful."
     },
     {
       "id": "bebidas",
       "name": "Bebidas",
-      "description": "Para acompañar."
+      "description": "Para acompañar.",
+      "name_en": "Drinks",
+      "description_en": "To go with your meal."
     },
     {
       "id": "postres",
       "name": "Postres",
-      "description": "El final perfecto."
+      "description": "El final perfecto.",
+      "name_en": "Desserts",
+      "description_en": "The perfect ending."
     }
   ],
   "items": [
@@ -69,7 +124,13 @@
       "price": 22000,
       "image": "img/hamburguesa-clasica.svg",
       "featured": true,
-      "available": true
+      "available": true,
+      "name_en": "House Classic Burger",
+      "description_en": "150 g beef patty, cheddar, lettuce, tomato, caramelized onion and house sauce. Fries included.",
+      "tags": [
+        "nuevo"
+      ],
+      "hidden": false
     },
     {
       "id": "i2",
@@ -79,7 +140,13 @@
       "price": 28000,
       "image": "img/hamburguesa-bbq.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "BBQ Bacon Burger",
+      "description_en": "Double patty, crispy bacon, mozzarella, onion rings and smoky BBQ sauce.",
+      "tags": [
+        "picante"
+      ],
+      "hidden": false
     },
     {
       "id": "i3",
@@ -89,7 +156,13 @@
       "price": 25000,
       "image": "img/pizza-margarita.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "Margherita",
+      "description_en": "Homemade tomato sauce, fresh mozzarella and basil.",
+      "tags": [
+        "vegetariano"
+      ],
+      "hidden": false
     },
     {
       "id": "i4",
@@ -99,7 +172,11 @@
       "price": 30000,
       "image": "img/pizza-hawaiana.svg",
       "featured": true,
-      "available": true
+      "available": true,
+      "name_en": "Hawaiian",
+      "description_en": "Ham, caramelized pineapple and double cheese. Medium (6 slices).",
+      "tags": [],
+      "hidden": false
     },
     {
       "id": "i5",
@@ -109,7 +186,11 @@
       "price": 19000,
       "image": "img/ensalada-cesar.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "Chicken Caesar",
+      "description_en": "Romaine, grilled chicken, croutons, parmesan and Caesar dressing.",
+      "tags": [],
+      "hidden": false
     },
     {
       "id": "i6",
@@ -119,7 +200,14 @@
       "price": 17000,
       "image": "img/ensalada-frutal.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "Fruit Salad",
+      "description_en": "Mixed greens, strawberries, mango, walnuts and passion fruit dressing.",
+      "tags": [
+        "vegetariano",
+        "nuevo"
+      ],
+      "hidden": false
     },
     {
       "id": "i7",
@@ -129,7 +217,11 @@
       "price": 9000,
       "image": "img/limonada-coco.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "Coconut Lemonade",
+      "description_en": "Creamy and refreshing. 16 oz.",
+      "tags": [],
+      "hidden": false
     },
     {
       "id": "i8",
@@ -139,7 +231,13 @@
       "price": 7000,
       "image": "img/jugo-natural.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "Fresh Juice",
+      "description_en": "With water or milk: blackberry, lulo, passion fruit or mango.",
+      "tags": [
+        "vegetariano"
+      ],
+      "hidden": false
     },
     {
       "id": "i9",
@@ -149,7 +247,11 @@
       "price": 4500,
       "image": "img/gaseosa.svg",
       "featured": false,
-      "available": true
+      "available": true,
+      "name_en": "Soda",
+      "description_en": "400 ml bottle.",
+      "tags": [],
+      "hidden": false
     },
     {
       "id": "i10",
@@ -159,7 +261,11 @@
       "price": 12000,
       "image": "img/brownie.svg",
       "featured": false,
-      "available": false
+      "available": false,
+      "name_en": "Brownie with Ice Cream",
+      "description_en": "Warm chocolate brownie with a scoop of vanilla ice cream.",
+      "tags": [],
+      "hidden": false
     }
   ]
 }
