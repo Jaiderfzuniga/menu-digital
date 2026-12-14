@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b1b1b">
+  <meta name="theme-color" content="#15110e">
   <title>Menú</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
   <script>
     // Aplica el tema guardado antes de pintar, para que no parpadee.
@@ -18,22 +18,25 @@
   <div id="previewBanner" class="preview-banner" hidden>Vista previa del borrador · todavía no está publicado</div>
 
   <header class="hero">
-    <div class="dots" aria-hidden="true"><span style="width:18px;height:18px;left:12%;top:60%"></span><span style="width:12px;height:12px;right:12%;top:22%"></span><span style="width:26px;height:26px;right:18%;bottom:16%;background:#161616"></span><span style="width:10px;height:10px;left:24%;top:16%"></span></div>
-
     <div class="toolbar">
       <button class="tool" id="langToggle" hidden aria-label="Change language">EN</button>
       <button class="tool" id="curToggle" hidden aria-label="Cambiar moneda">USD</button>
       <button class="tool" id="themeToggle" aria-label="Cambiar a modo claro">
-        <svg class="i-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-        <svg class="i-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+        <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
       </button>
     </div>
 
-    <div class="wrap">
-      <div class="logo-ring" id="logoRing" hidden><img id="logo" alt=""></div>
-      <p class="script" data-t="ourMenu">Nuestro menú</p>
-      <h1 id="name">Cargando…</h1>
-      <p id="slogan" class="tagline"></p>
+    <figure class="cover" id="cover" hidden><img id="coverImg" alt=""></figure>
+
+    <div class="wrap plaque">
+      <div class="brand">
+        <div class="logo" id="logoRing" hidden><img id="logo" alt=""></div>
+        <div class="brand-text">
+          <h1 id="name">Cargando…</h1>
+          <p id="slogan" class="tagline"></p>
+        </div>
+      </div>
       <div class="info" id="info"></div>
       <div class="socials" id="socials"></div>
     </div>
@@ -90,8 +93,8 @@
     const UI = {
       es: {
         ourMenu: "Nuestro menú", all: "Todo", search: "Buscar un plato…", noResults: "No encontramos platos con esa búsqueda.",
-        offers: "¡Ofertas!", recommended: "Recomendado", soldout: "Agotado", directions: "Cómo llegar",
-        thanks: "¡Gracias por tu visita!", pricesIn: "Precios en", taxes: "impuestos incluidos",
+        offers: "Ofertas", recommended: "Recomendado", soldout: "Agotado", directions: "Cómo llegar",
+        thanks: "Gracias por venir.", pricesIn: "Precios en", taxes: "impuestos incluidos",
         viewOrder: "Ver pedido", add: "Agregar", added: "agregado al pedido", yourOrder: "Tu pedido",
         emptyCart: "Tu pedido está vacío. Toca + en los platos para agregarlos.", total: "Total",
         name: "Tu nombre", note: "Nota (ej. sin cebolla, término de la carne…)", howWant: "¿Cómo lo quieres?",
@@ -102,8 +105,8 @@
       },
       en: {
         ourMenu: "Our menu", all: "All", search: "Search a dish…", noResults: "No dishes match your search.",
-        offers: "Deals!", recommended: "Chef's pick", soldout: "Sold out", directions: "Directions",
-        thanks: "Thanks for visiting!", pricesIn: "Prices in", taxes: "taxes included",
+        offers: "Deals", recommended: "Chef's pick", soldout: "Sold out", directions: "Directions",
+        thanks: "Thanks for coming.", pricesIn: "Prices in", taxes: "taxes included",
         viewOrder: "View order", add: "Add", added: "added to your order", yourOrder: "Your order",
         emptyCart: "Your order is empty. Tap + on a dish to add it.", total: "Total",
         name: "Your name", note: "Note (e.g. no onions…)", howWant: "How would you like it?",
@@ -118,14 +121,15 @@
     const tr = (obj, field) => (lang === "en" && obj && obj[field + "_en"]) ? obj[field + "_en"] : (obj ? obj[field] || "" : "");
 
     const ICON = {
-      pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
-      clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+      clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
       wa: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>',
       ig: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
       fb: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V14h2.7v8h3.2z"/></svg>',
       tt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.1a6.2 6.2 0 1 0 5.4 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z"/></svg>',
       phone: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
-      plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      minus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
     };
 
     /* ---------- Carga ---------- */
@@ -184,20 +188,20 @@
       document.title = (b.name || "Menú") + " · " + (lang === "en" ? "Menu" : "Menú");
       $("name").textContent = b.name || "";
       $("slogan").textContent = tr(b, "slogan");
-      if (b.cover) { const h = document.querySelector(".hero"); h.classList.add("has-cover"); h.style.backgroundImage = `linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.7)), url("${String(b.cover).replace(/"/g, "%22")}")`; }
+      if (b.cover) { $("coverImg").src = b.cover; $("cover").hidden = false; document.querySelector(".hero").classList.add("has-cover"); }
       if (b.logo) { $("logo").src = b.logo; $("logo").alt = "Logo " + (b.name || ""); $("logoRing").hidden = false; }
 
       let info = "";
       if (b.address) {
-        info += `<div class="pill">${ICON.pin}<span>${C.escape(b.address)}</span>
+        info += `<div class="row addr">${ICON.pin}<span>${C.escape(b.address)}</span>
           <a class="btn" href="${C.escape(C.mapsLink(b))}" target="_blank" rel="noopener">${t("directions")}</a></div>`;
       }
-      info += `<button class="pill plain status" id="status" hidden></button>`;
-      if (b.hours && !C.scheduleStatus(b)) info += `<div class="pill plain">${ICON.clock}<span>${C.escape(b.hours)}</span></div>`;
+      info += `<button class="row status" id="status" hidden></button>`;
+      if (b.hours && !C.scheduleStatus(b)) info += `<div class="row">${ICON.clock}<span>${C.escape(b.hours)}</span></div>`;
       info += `<div class="week" id="week" hidden></div>`;
       $("info").innerHTML = info;
       renderStatus();
-      $("status").addEventListener("click", () => { $("week").hidden = !$("week").hidden; });
+      $("status").addEventListener("click", () => { $("week").hidden = !$("week").hidden; $("status").setAttribute("aria-expanded", String(!$("week").hidden)); });
 
       // Redes y contacto
       const wa = String(b.whatsapp || "").replace(/\D/g, "");
@@ -216,9 +220,10 @@
       if (wa) { $("wa").href = "https://wa.me/" + wa; $("wa").innerHTML = ICON.wa.replace(/22/g, "28"); }
       $("wa").hidden = !wa;
 
-      $("footer").innerHTML = `<span class="script">${t("thanks")}</span>
+      $("footer").innerHTML = `<p class="foot-name">${C.escape(b.name || "")}</p>
+        <p class="foot-thanks">${t("thanks")}</p>
         ${socials ? `<div class="socials foot">${socials}</div>` : ""}
-        ${C.escape(b.name || "")}${b.phone ? " · " + C.escape(b.phone) : ""}<br>
+        ${b.address ? C.escape(b.address) : ""}${b.phone ? " · " + C.escape(b.phone) : ""}<br>
         ${t("pricesIn")} ${C.escape(b.currency || "COP")}, ${t("taxes")}.${showAlt ? ` ${C.escape(b.altCurrency.code)} ${t("approx")}` : ""}`;
     }
 
@@ -227,8 +232,9 @@
       const st = C.scheduleStatus(data.business, lang);
       if (!st) { el.hidden = true; return; }
       el.hidden = false;
-      el.className = "pill plain status " + (st.open ? "is-open" : "is-closed");
-      el.innerHTML = `<span class="dot"></span><span>${C.escape(st.text)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg>`;
+      el.className = "row status " + (st.open ? "is-open" : "is-closed");
+      el.setAttribute("aria-expanded", String(!$("week").hidden));
+      el.innerHTML = `<span class="dot"></span><span>${C.escape(st.text)}</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>`;
       const sch = data.business.schedule || {};
       const order = [1, 2, 3, 4, 5, 6, 0];
       const today = C.nowIn(data.business.timezone).day;
@@ -252,7 +258,10 @@
       ).join("");
     }
 
-    const CHALK = '<svg class="chalk-line" viewBox="0 0 170 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M4 9c22-5 44-6 66-3s48 4 96-3"/><path d="M30 12c30-3 70-4 110-2" stroke-width="2" opacity=".55"/></svg>';
+    // Colores de incrustación (barniz de Pasto): cada categoría toma una pareja.
+    const INLAY = [["var(--bermellon)", "var(--ocre)"], ["var(--verde)", "var(--bermellon)"], ["var(--ocre)", "var(--anil)"], ["var(--anil)", "var(--verde)"]];
+    const catColor = (cat) => { const n = Math.max(0, data.categories.indexOf(cat)) % INLAY.length; return `--c:${INLAY[n][0]};--c2:${INLAY[n][1]}`; };
+    const BAND = '<div class="inlay" aria-hidden="true"></div>';
 
     function renderMenu() {
       const q = query.trim().toLowerCase();
@@ -267,24 +276,19 @@
         const star = !q ? items.find((i) => i.featured && i.image && i.available !== false) : null;
         const rest = items.filter((i) => i !== star);
         const desc = tr(cat, "description");
-        html += `<section class="section" id="cat-${C.escape(cat.id)}">
-          <div class="section-head reveal"><h2>${C.escape(tr(cat, "name"))}</h2>${CHALK}${desc ? `<p>${C.escape(desc)}</p>` : ""}</div>
+        html += `<section class="section" id="cat-${C.escape(cat.id)}" style="${catColor(cat)}">
+          <div class="section-head reveal"><h2>${C.escape(tr(cat, "name"))}</h2>${desc ? `<p>${C.escape(desc)}</p>` : ""}${BAND}</div>
           ${star ? feature(star) : ""}
-          ${rest.length ? `<div class="grid">${rest.map((it, n) => card(it, n)).join("")}</div>` : ""}
+          ${rest.length ? `<div class="grid">${rest.map((it) => card(it)).join("")}</div>` : ""}
         </section>`;
       }
       $("menu").innerHTML = (activeCat === "all" && !q ? offersHtml() : "") + (html || `<p class="empty">${t("noResults")}</p>`);
       animateIn();
     }
 
-    function nameHtml(name) {
-      const parts = String(name || "").trim().split(/\s+/);
-      if (parts.length < 2) return `<span class="first">${C.escape(parts[0] || "")}</span>`;
-      return `<span class="first">${C.escape(parts[0])}</span> ${C.escape(parts.slice(1).join(" "))}`;
-    }
 
     function tagsHtml(i) {
-      let out = (i.tags || []).filter((k) => C.TAGS[k]).map((k) => `<span class="dtag dtag-${k}">${C.TAGS[k].icon} ${C.TAGS[k][lang]}</span>`).join("");
+      let out = (i.tags || []).filter((k) => C.TAGS[k]).map((k) => `<span class="dtag dtag-${k}">${C.TAGS[k][lang]}</span>`).join("");
       if (i.available === false) out = `<span class="dtag dtag-out">${t("soldout")}</span>` + out;
       return out ? `<div class="dtags">${out}</div>` : "";
     }
@@ -293,47 +297,48 @@
       if (!orderable(i)) return "";
       const n = cart[i.id] || 0;
       return `<button class="add${big ? " big" : ""}${n ? " has" : ""}" data-add="${C.escape(i.id)}" aria-label="${t("add")} ${C.escape(tr(i, "name"))}">
-        ${big ? `<span>${t("add")}</span>` : ICON.plus}${n ? `<b class="qty">${n}</b>` : ""}</button>`;
+        ${ICON.plus}${big ? `<span>${t("add")}</span>` : ""}${n ? `<b class="qty">${n}</b>` : ""}</button>`;
     }
 
     function offersHtml() {
       const list = data.offers.filter((o) => o.active !== false);
       if (!list.length) return "";
       return `<section class="offers" id="ofertas">
-        <div class="section-head reveal"><h2>${t("offers")}</h2></div>
-        <div class="offer-track">${list.map((o, n) => `<article class="offer reveal" style="--i:${n}" data-track-offer="${C.escape(C.slug(o.title))}">
+        <div class="section-head reveal"><h2>${t("offers")}</h2>${BAND}</div>
+        <div class="offer-track">${list.map((o) => `<article class="offer" data-track-offer="${C.escape(C.slug(o.title))}">
+          ${o.image ? `<div class="pic"><img src="${C.escape(o.image)}" alt="" loading="lazy"></div>` : ""}
           <div class="txt">
             ${tr(o, "tag") ? `<span class="otag">${C.escape(tr(o, "tag"))}</span>` : ""}
             <h3>${C.escape(tr(o, "title"))}</h3>
             ${tr(o, "description") ? `<p>${C.escape(tr(o, "description"))}</p>` : ""}
             ${o.price ? `<div class="prices"><span class="now">${money(o.price)}</span>${o.oldPrice ? `<span class="old">${money(o.oldPrice)}</span>` : ""}</div>` : ""}
           </div>
-          ${o.image ? `<div class="pic"><img src="${C.escape(o.image)}" alt="" loading="lazy"></div>` : "<div></div>"}
         </article>`).join("")}</div>
       </section>`;
     }
 
     function feature(i) {
-      return `<article class="feature reveal" data-open="${C.escape(i.id)}">
-        <div class="ring"><img src="${C.escape(i.image)}" alt="${C.escape(tr(i, "name"))}" loading="lazy"></div>
-        <span class="ribbon">${t("recommended")}</span>
-        <h3>${C.escape(tr(i, "name"))}</h3>
-        ${tagsHtml(i)}
-        ${tr(i, "description") ? `<p class="desc">${C.escape(tr(i, "description"))}</p>` : ""}
-        <div class="feature-buy"><div class="price-big">${money(i.price)}</div>${addBtn(i, true)}</div>
+      return `<article class="feature" data-open="${C.escape(i.id)}">
+        <div class="frame"><img src="${C.escape(i.image)}" alt="${C.escape(tr(i, "name"))}" loading="lazy"><span class="ribbon">${t("recommended")}</span></div>
+        <div class="feature-text">
+          <div class="line"><h3>${C.escape(tr(i, "name"))}</h3><span class="price">${money(i.price)}</span></div>
+          ${tr(i, "description") ? `<p class="desc">${C.escape(tr(i, "description"))}</p>` : ""}
+          ${tagsHtml(i)}
+          ${addBtn(i, true)}
+        </div>
       </article>`;
     }
 
-    function card(i, n = 0) {
+    function card(i) {
       const soldout = i.available === false;
-      return `<article class="item reveal${soldout ? " soldout" : ""}" style="--i:${n % 6}" data-open="${C.escape(i.id)}">
-        <div class="thumb">${i.image ? `<img src="${C.escape(i.image)}" alt="${C.escape(tr(i, "name"))}" loading="lazy">` : "<div></div>"}</div>
-        <div>
-          <h3>${nameHtml(tr(i, "name"))}</h3>
+      return `<article class="item${soldout ? " soldout" : ""}${i.image ? "" : " no-pic"}" data-open="${C.escape(i.id)}">
+        ${i.image ? `<div class="thumb"><img src="${C.escape(i.image)}" alt="${C.escape(tr(i, "name"))}" loading="lazy"></div>` : ""}
+        <div class="body">
+          <div class="line"><h3>${C.escape(tr(i, "name"))}</h3><span class="price">${money(i.price)}</span></div>
           ${tr(i, "description") ? `<p class="desc">${C.escape(tr(i, "description"))}</p>` : ""}
           ${tagsHtml(i)}
         </div>
-        <div class="buy"><div class="coin">${money(i.price)}</div>${addBtn(i)}</div>
+        ${addBtn(i)}
       </article>`;
     }
 
@@ -358,7 +363,7 @@
     function openDish(id) {
       const i = itemById(id); if (!i) return;
       track("plato/" + C.slug(i.name), "Plato: " + i.name);
-      $("dishSheet").innerHTML = `<button class="sheet-close" data-close aria-label="${t("close")}">✕</button>
+      $("dishSheet").innerHTML = `<button class="sheet-close" data-close aria-label="${t("close")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         ${i.image ? `<div class="dish-pic"><img src="${C.escape(i.image)}" alt=""></div>` : ""}
         <div class="sheet-body">
           <h3>${C.escape(tr(i, "name"))}</h3>
@@ -406,13 +411,13 @@
       const st = C.scheduleStatus(b, lang);
       const saved = JSON.parse(sessionStorage.getItem(CART_KEY + ":form") || "{}");
       const type = saved.type || (table ? "dineIn" : "pickup");
-      $("cartSheet").innerHTML = `<button class="sheet-close" data-close aria-label="${t("close")}">✕</button>
+      $("cartSheet").innerHTML = `<button class="sheet-close" data-close aria-label="${t("close")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <div class="sheet-body">
           <h3>${t("yourOrder")}${table ? ` · ${t("tableN")} ${C.escape(table)}` : ""}</h3>
           ${st && !st.open ? `<p class="warn">${t("closedNote")}</p>` : ""}
           ${lines.length ? `<ul class="lines">${lines.map((l) => `<li>
               <span class="ln-name">${C.escape(tr(l.item, "name"))}<small>${money(l.item.price)}</small></span>
-              <span class="stepper"><button data-dec="${C.escape(l.item.id)}" aria-label="-">−</button><b>${l.qty}</b><button data-inc="${C.escape(l.item.id)}" aria-label="+">+</button></span>
+              <span class="stepper"><button data-dec="${C.escape(l.item.id)}" aria-label="Quitar uno">${ICON.minus}</button><b>${l.qty}</b><button data-inc="${C.escape(l.item.id)}" aria-label="Agregar uno">${ICON.plus}</button></span>
               <span class="ln-total">${money(l.qty * l.item.price)}</span>
             </li>`).join("")}</ul>
             <div class="sum"><span>${t("total")}</span><span>${money(cartTotal())}</span></div>
@@ -526,6 +531,7 @@
           if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
         }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 })
       : null;
+    if (io) document.documentElement.classList.add("js-anim");
     function animateIn() {
       document.querySelectorAll("#menu .reveal").forEach((el) => {
         if (io) io.observe(el); else el.classList.add("in");
@@ -547,7 +553,7 @@
       ["pointerdown", "touchstart", "mouseenter"].forEach((ev) => track.addEventListener(ev, () => { paused = true; }, { passive: true }));
       carouselTimer = setInterval(() => {
         if (paused || document.hidden) return;
-        const card = track.children[0].getBoundingClientRect().width + 14;
+        const card = track.children[0].getBoundingClientRect().width + 16;
         const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
         track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + card, behavior: "smooth" });
       }, 4200);
@@ -557,7 +563,7 @@
     function currentTheme() { return document.documentElement.dataset.theme || "dark"; }
     function paintThemeButton() {
       $("themeToggle").setAttribute("aria-label", currentTheme() === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
-      document.querySelector('meta[name="theme-color"]').content = currentTheme() === "dark" ? "#1b1b1b" : "#f6eadb";
+      document.querySelector('meta[name="theme-color"]').content = currentTheme() === "dark" ? "#15110e" : "#e8d8bc";
     }
     $("themeToggle").addEventListener("click", () => {
       const next = currentTheme() === "dark" ? "light" : "dark";
