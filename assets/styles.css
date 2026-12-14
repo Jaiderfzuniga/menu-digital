@@ -520,3 +520,87 @@ html.theme-anim body, html.theme-anim .catbar, html.theme-anim .offer, html.them
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* =========================================================
+   TEMAS ELEGIBLES DESDE EL PANEL (business.theme)
+   "" o "barniz" = el de arriba · "letrero" · "clasica"
+   ========================================================= */
+
+/* ---------- Letrero pintado a mano ---------- */
+html[data-style="letrero"] {
+  --laca: #173a8a;
+  --laca-2: #1d46a0;
+  --laca-3: #2753b0;
+  --text: #fffaf0;
+  --muted: #d3defa;
+  --hair: rgba(255, 250, 240, .22);
+  --hair-strong: rgba(255, 250, 240, .7);
+  --bermellon: #e8322a;
+  --ocre: #ffd23a;
+  --verde: #2bb36b;
+  --anil: #fffaf0;
+  --price: #ffd23a;
+  --accent: #e8322a;
+  --on-accent: #fffaf0;
+  --font-display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 10px;
+  color-scheme: dark;
+}
+html[data-style="letrero"] body { font-variation-settings: normal; }
+html[data-style="letrero"] :is(h1, h2, h3, .price, .price-big, .now, .old, .cb-total, .sum, .foot-name, .chip, .ln-total) { font-weight: 400; font-stretch: normal; letter-spacing: .005em; }
+/* La "sombra" del pintor de avisos: un segundo color desplazado bajo la letra */
+html[data-style="letrero"] .hero h1 { color: var(--ocre); text-shadow: 3px 3px 0 var(--bermellon); line-height: 1; }
+html[data-style="letrero"] .section-head h2 { text-shadow: 3px 3px 0 var(--c, var(--bermellon)); }
+html[data-style="letrero"] .feature .line h3 { text-shadow: 2px 2px 0 var(--c, var(--bermellon)); }
+html[data-style="letrero"] .inlay {
+  height: 12px;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 100% 5px no-repeat,
+    linear-gradient(var(--c2) 0 0) 0 9px / 100% 3px no-repeat;
+}
+html[data-style="letrero"] .inlay::before, html[data-style="letrero"] .inlay::after { display: none; }
+html[data-style="letrero"] .logo { outline-color: var(--ocre); background: var(--text); }
+html[data-style="letrero"] .frame { outline-width: 4px; }
+html[data-style="letrero"] .dtag { border-color: var(--hair-strong); }
+html[data-style="letrero"] .otag { color: #173a8a; }
+
+/* ---------- Clásica ---------- */
+html[data-style="clasica"] {
+  --laca: #f7f5f2;
+  --laca-2: #ffffff;
+  --laca-3: #ebe8e3;
+  --text: #1b1b1b;
+  --muted: #5c5c5c;
+  --hair: rgba(0, 0, 0, .1);
+  --hair-strong: rgba(0, 0, 0, .3);
+  --bermellon: #c8401c;
+  --ocre: #a86200;
+  --verde: #2e7d4f;
+  --anil: #2f5fb3;
+  --price: #1b1b1b;
+  --accent: #1b1b1b;
+  --on-accent: #ffffff;
+  --font-display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 12px;
+  color-scheme: light;
+}
+html[data-style="clasica"] body { font-variation-settings: normal; }
+html[data-style="clasica"] :is(h1, h2, h3, .price, .price-big, .now, .cb-total, .sum, .foot-name, .chip) { font-stretch: normal; letter-spacing: -.01em; }
+html[data-style="clasica"] .hero h1 { font-size: clamp(2rem, 8.5vw, 3.6rem); line-height: 1.02; }
+html[data-style="clasica"] .section-head h2 { font-size: clamp(1.7rem, 7vw, 2.4rem); }
+html[data-style="clasica"] .inlay { height: 1px; background: var(--hair-strong); }
+html[data-style="clasica"] .inlay::before, html[data-style="clasica"] .inlay::after { display: none; }
+html[data-style="clasica"] .logo { outline: 0; margin-left: 0; background: #fff; border-color: var(--hair); }
+html[data-style="clasica"] .frame { outline: 0; margin: 0; }
+html[data-style="clasica"] .ribbon { left: 12px; top: 12px; bottom: auto; border-radius: 999px; background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+html[data-style="clasica"] .chip::after { background: var(--text); }
+html[data-style="clasica"] .offer { border: 0; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 18px rgba(0, 0, 0, .06); }
+html[data-style="clasica"] .otag { background: var(--text); color: #fff; border-radius: 999px; padding: 5px 10px; }
+html[data-style="clasica"] .add.has { background: var(--text); border-color: var(--text); color: #fff; }
+html[data-style="clasica"] .dtag-out { background: var(--text); color: #fff; }
+html[data-style="clasica"] footer::before { height: 1px; background: var(--hair); }
+
+/* Los temas letrero y clásica tienen un solo modo de color */
+html[data-style="letrero"] #themeToggle, html[data-style="clasica"] #themeToggle { display: none; }

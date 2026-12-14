@@ -7,11 +7,16 @@
   <title>Menú</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+  <link id="styleFont" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
   <script>
     // Aplica el tema guardado antes de pintar, para que no parpadee.
-    (function () { try { var t = localStorage.getItem("menu-digital:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    (function () { try {
+      var t = localStorage.getItem("menu-digital:theme"); if (t) document.documentElement.dataset.theme = t;
+      // Último tema de la carta visto en este sitio, para no mostrar otro mientras carga menu.json.
+      var st = localStorage.getItem("menu-digital:style:" + location.pathname.replace(/[^/]*$/, ""));
+      if (st) document.documentElement.dataset.style = st;
+    } catch (e) {} })();
   </script>
 </head>
 <body>
@@ -159,9 +164,26 @@
         $("curToggle").hidden = false;
         showAlt = localStorage.getItem("menu-digital:alt") === "1";
       }
+      applyStyle(b.theme);
       setupStats();
       renderAll();
       setInterval(renderStatus, 60000);
+    }
+
+    /* ---------- Tema de la carta (elegido en el panel) ---------- */
+    const STYLE_FONTS = {
+      barniz: "family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800",
+      letrero: "family=Lilita+One&family=Nunito:wght@400;600;700;800",
+      clasica: "family=Figtree:wght@400;500;600;700;800",
+    };
+    function applyStyle(name) {
+      const style = STYLE_FONTS[name] ? name : "barniz";
+      document.documentElement.dataset.style = style;
+      try { localStorage.setItem("menu-digital:style:" + location.pathname.replace(/[^/]*$/, ""), style); } catch (e) {}
+      const font = document.getElementById("styleFont");
+      const href = `https://fonts.googleapis.com/css2?${STYLE_FONTS[style]}&display=swap`;
+      if (font.href !== href) font.href = href;
+      paintThemeButton();
     }
 
     function renderAll() {
@@ -563,7 +585,7 @@
     function currentTheme() { return document.documentElement.dataset.theme || "dark"; }
     function paintThemeButton() {
       $("themeToggle").setAttribute("aria-label", currentTheme() === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
-      document.querySelector('meta[name="theme-color"]').content = currentTheme() === "dark" ? "#15110e" : "#e8d8bc";
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--laca").trim() || "#15110e";
     }
     $("themeToggle").addEventListener("click", () => {
       const next = currentTheme() === "dark" ? "light" : "dark";
